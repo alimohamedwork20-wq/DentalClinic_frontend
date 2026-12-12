@@ -44,12 +44,13 @@ function Patients() {
   };
   const save = async () => {
     if (!form.fullName.trim()) return toast.error("اسم المريض مطلوب");
+    if (!form.gender) return toast.error("اختر قيمة النوع حسب الـ Enum");
     setSaving(true);
     const payload = {
       fullName: form.fullName.trim(),
       phone: form.phone || null,
       address: form.address || null,
-      gender: form.gender ? Number(form.gender) : 1,
+      gender: Number(form.gender),
       dateOfBirth: form.dateOfBirth ? new Date(form.dateOfBirth).toISOString() : null,
     };
     try {
