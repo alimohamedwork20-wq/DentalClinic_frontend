@@ -19,13 +19,20 @@ const items = [
   { to: "/services", label: "الخدمات والأسعار", icon: BadgeDollarSign },
   { to: "/doctors", label: "الأطباء", icon: Stethoscope },
   { to: "/integrations", label: "إعدادات الربط (N8N)", icon: Webhook },
-  { to: "/roles", label: "إدارة الأدوار", icon: ShieldCheck },
-  { to: "/permissions", label: "إدارة الصلاحيات", icon: KeyRound },
+  { to: "/roles", label: "إدارة الأدوار", icon: ShieldCheck, policy: "AbpIdentity.Roles" },
+  { to: "/permissions", label: "إدارة الصلاحيات", icon: KeyRound, policy: "AbpPermissionManagement.ManagePermissions" },
 ] as const;
 
 function Layout() {
   const loc = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [grantedPolicies, setGrantedPolicies] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    AuthService.getApplicationConfiguration()
+      .then((configuration) => setGrantedPolicies(configuration?.auth?.grantedPolicies || {}))
+      .catch(() => setGrantedPolicies({}));
+  }, []);
+  const visibleItems = items.filter((item) => !("policy" in item) || grantedPolicies[item.policy] === true);
   const handleLogout = async () => {
     try { await AuthService.logout(); } catch { /* clear local UI even if the session already expired */ }
     window.location.href = "/auth";
@@ -49,7 +56,7 @@ function Layout() {
           <button className="md:hidden" onClick={() => setMobileOpen(false)} aria-label="إغلاق"><X className="h-5 w-5" /></button>
         </div>
         <nav className="flex-1 space-y-1 px-3">
-          {items.map((it) => (
+          {visibleItems.map((it) => (
             <Link
               key={it.to}
               to={it.to}
