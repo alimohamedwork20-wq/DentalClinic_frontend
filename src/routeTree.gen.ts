@@ -20,6 +20,8 @@ import { Route as PanelServicesRouteImport } from './routes/_panel/services'
 import { Route as PanelVisitsRouteImport } from './routes/_panel/visits'
 import { Route as PanelPatientsIndexRouteImport } from './routes/_panel/patients.index'
 import { Route as PanelPatientsIdRouteImport } from './routes/_panel/patients.$id'
+import { Route as PanelRolesRouteImport } from './routes/_panel/roles'
+import { Route as PanelPermissionsRouteImport } from './routes/_panel/permissions'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +72,16 @@ const PanelPatientsIndexRoute = PanelPatientsIndexRouteImport.update({
   path: '/patients/',
   getParentRoute: () => PanelRouteRoute,
 } as any)
+const PanelRolesRoute = PanelRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
+const PanelPermissionsRoute = PanelPermissionsRouteImport.update({
+  id: '/permissions',
+  path: '/permissions',
+  getParentRoute: () => PanelRouteRoute,
+} as any)
 const PanelPatientsIdRoute = PanelPatientsIdRouteImport.update({
   id: '/patients/$id',
   path: '/patients/$id',
@@ -87,6 +99,8 @@ export interface FileRoutesByFullPath {
   '/visits': typeof PanelVisitsRoute
   '/patients/$id': typeof PanelPatientsIdRoute
   '/patients/': typeof PanelPatientsIndexRoute
+  '/roles': typeof PanelRolesRoute
+  '/permissions': typeof PanelPermissionsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -99,6 +113,8 @@ export interface FileRoutesByTo {
   '/visits': typeof PanelVisitsRoute
   '/patients/$id': typeof PanelPatientsIdRoute
   '/patients': typeof PanelPatientsIndexRoute
+  '/roles': typeof PanelRolesRoute
+  '/permissions': typeof PanelPermissionsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -113,6 +129,8 @@ export interface FileRoutesById {
   '/_panel/visits': typeof PanelVisitsRoute
   '/_panel/patients/$id': typeof PanelPatientsIdRoute
   '/_panel/patients/': typeof PanelPatientsIndexRoute
+  '/_panel/roles': typeof PanelRolesRoute
+  '/_panel/permissions': typeof PanelPermissionsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -139,6 +157,8 @@ export interface FileRouteTypes {
     | '/visits'
     | '/patients/$id'
     | '/patients'
+    | '/roles'
+    | '/permissions'
   id:
     | '__root__'
     | '/'
@@ -152,6 +172,8 @@ export interface FileRouteTypes {
     | '/_panel/visits'
     | '/_panel/patients/$id'
     | '/_panel/patients/'
+    | '/_panel/roles'
+    | '/_panel/permissions'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -232,6 +254,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelPatientsIndexRouteImport
       parentRoute: typeof PanelRouteRoute
     }
+    '/_panel/roles': {
+      id: '/_panel/roles'
+      path: '/roles'
+      fullPath: '/roles'
+      preLoaderRoute: typeof PanelRolesRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
+    '/_panel/permissions': {
+      id: '/_panel/permissions'
+      path: '/permissions'
+      fullPath: '/permissions'
+      preLoaderRoute: typeof PanelPermissionsRouteImport
+      parentRoute: typeof PanelRouteRoute
+    }
     '/_panel/patients/$id': {
       id: '/_panel/patients/$id'
       path: '/patients/$id'
@@ -251,6 +287,8 @@ interface PanelRouteRouteChildren {
   PanelVisitsRoute: typeof PanelVisitsRoute
   PanelPatientsIdRoute: typeof PanelPatientsIdRoute
   PanelPatientsIndexRoute: typeof PanelPatientsIndexRoute
+  PanelRolesRoute: typeof PanelRolesRoute
+  PanelPermissionsRoute: typeof PanelPermissionsRoute
 }
 
 const PanelRouteRouteChildren: PanelRouteRouteChildren = {
@@ -262,6 +300,8 @@ const PanelRouteRouteChildren: PanelRouteRouteChildren = {
   PanelVisitsRoute: PanelVisitsRoute,
   PanelPatientsIdRoute: PanelPatientsIdRoute,
   PanelPatientsIndexRoute: PanelPatientsIndexRoute,
+  PanelRolesRoute: PanelRolesRoute,
+  PanelPermissionsRoute: PanelPermissionsRoute,
 }
 
 const PanelRouteRouteWithChildren = PanelRouteRoute._addFileChildren(
