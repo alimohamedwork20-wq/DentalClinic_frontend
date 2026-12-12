@@ -1,4 +1,4 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "https://localhost:44371").replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(message, status, details) {
