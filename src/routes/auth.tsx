@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { AuthService } from "@/services/AuthService";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -200,16 +201,27 @@ export function AuthPage() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  // mock login: بدّلها بنداء الـ API لما الباك إند يجهز
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!identifier.trim() || !password) {
-      toast.error("أدخل البريد أو رقم الجوال وكلمة المرور");
+      toast.error("أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور");
       return;
     }
-    toast.success("تم تسجيل الدخول");
-    nav({ to: "/dashboard" });
+    setSubmitting(true);
+    try {
+      const result = await AuthService.login(identifier.trim(), password, true);
+      if (result?.result !== 1) {
+        throw new Error(result?.description || "تعذر تسجيل الدخول. راجع بيانات الحساب.");
+      }
+      toast.success("تم تسجيل الدخول بنجاح");
+      nav({ to: "/dashboard" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "حدث خطأ أثناء تسجيل الدخول");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -342,9 +354,10 @@ export function AuthPage() {
 
             <Button
               type="submit"
+              disabled={submitting}
               className="mt-6 h-12 w-full cursor-pointer rounded-[11px] bg-[#0a63f7] text-[15px] font-semibold text-white shadow-none transition-colors hover:bg-[#0a58dd]"
             >
-              تسجيل الدخول
+              {submitting ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
             </Button>
           </form>
 
