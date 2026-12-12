@@ -2,9 +2,10 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Users, CalendarDays, Stethoscope, ClipboardList, BadgeDollarSign,
-  Webhook, LogOut, Sparkles, Menu, X,
+  Webhook, LogOut, Sparkles, Menu, X, ShieldCheck, KeyRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AuthService } from "@/services/AuthService";
 
 export const Route = createFileRoute("/_panel")({
   component: Layout,
@@ -18,11 +19,17 @@ const items = [
   { to: "/services", label: "الخدمات والأسعار", icon: BadgeDollarSign },
   { to: "/doctors", label: "الأطباء", icon: Stethoscope },
   { to: "/integrations", label: "إعدادات الربط (N8N)", icon: Webhook },
+  { to: "/roles", label: "إدارة الأدوار", icon: ShieldCheck },
+  { to: "/permissions", label: "إدارة الصلاحيات", icon: KeyRound },
 ] as const;
 
 function Layout() {
   const loc = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const handleLogout = async () => {
+    try { await AuthService.logout(); } catch { /* clear local UI even if the session already expired */ }
+    window.location.href = "/auth";
+  };
   useEffect(() => setMobileOpen(false), [loc.pathname]);
 
   return (
@@ -57,7 +64,7 @@ function Layout() {
         <div className="border-t border-sidebar-border p-4">
           <div className="mb-1 text-sm font-semibold">مدير العيادة</div>
           <div className="mb-3 text-xs opacity-70">وضع تجريبي — بيانات وهمية</div>
-          <Link to="/auth" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-sidebar-accent">
+          <button type="button" onClick={() => void handleLogout()} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-sidebar-accent">
             <LogOut className="h-4 w-4" /> تسجيل الخروج
           </Link>
         </div>
