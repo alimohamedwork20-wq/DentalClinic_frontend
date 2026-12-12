@@ -1,6 +1,7 @@
 import { apiRequest } from "./http";
 
 export const AuthService = {
+  getApplicationConfiguration: () => apiRequest("/api/abp/application-configuration"),
   login: (userNameOrEmailAddress, password, rememberMe = true) =>
     apiRequest("/api/account/login", { method: "POST", body: { userNameOrEmailAddress, password, rememberMe } }),
   logout: () => apiRequest("/api/account/logout"),
