@@ -1,16 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
-import { Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
-import { toast } from "sonner";
-import { RoleService } from "@/services/RoleService";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-
-export const Route = createFileRoute("/_panel/roles")({ component: RolesPage });
-
 type Role = { id: string; name: string; isDefault: boolean; isStatic: boolean; isPublic: boolean; concurrencyStamp?: string };
 
 function RolesPage() {
