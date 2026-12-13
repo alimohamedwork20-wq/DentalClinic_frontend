@@ -14,6 +14,7 @@ import {
   KeyRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Toaster } from "@/components/ui/sonner";
 import { NavigationContext } from "@/context/NavigationContext";
 import LandingPage from "@/pages/Landing/LandingPage";
 import AuthPage from "@/pages/Auth/AuthPage";
@@ -80,6 +81,7 @@ export default function App() {
 
   return (
     <NavigationContext.Provider value={{ ...location, navigate }}>
+      <Toaster position="top-center" richColors />
       {!isPanel ? (
         <ActivePage />
       ) : (
