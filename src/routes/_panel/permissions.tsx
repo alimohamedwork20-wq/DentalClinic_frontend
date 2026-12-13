@@ -1,15 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshCw, Save, ShieldCheck } from "lucide-react";
-import { toast } from "sonner";
-import { RoleService } from "@/services/RoleService";
-import { PermissionService } from "@/services/PermissionService";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
-export const Route = createFileRoute("/_panel/permissions")({ component: PermissionsPage });
-
 type Grant = { name: string; displayName?: string; isGranted: boolean; isEditable?: boolean };
 type Group = { name: string; displayName?: string; permissions?: Grant[] };
 
