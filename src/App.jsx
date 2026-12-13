@@ -10,6 +10,8 @@ import {
   Sparkles,
   Menu,
   X,
+  ShieldCheck,
+  KeyRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NavigationContext } from "@/context/NavigationContext";
@@ -24,6 +26,8 @@ import ServicesPage from "@/pages/Services/ServicesPage";
 import VisitsPage from "@/pages/Visits/VisitsPage";
 import PatientPortalPage from "@/pages/PatientPortal/PatientPortalPage";
 import DoctorPortalPage from "@/pages/DoctorPortal/DoctorPortalPage";
+import RolesPage from "@/routes/_panel/roles";
+import PermissionsPage from "@/routes/_panel/permissions";
 
 const pages = {
   landing: LandingPage,
@@ -37,6 +41,8 @@ const pages = {
   visits: VisitsPage,
   patientPortal: PatientPortalPage,
   doctorPortal: DoctorPortalPage,
+  roles: RolesPage,
+  permissions: PermissionsPage,
 };
 
 const navigationItems = [
@@ -48,6 +54,8 @@ const navigationItems = [
   { id: "doctors", label: "الأطباء", icon: Stethoscope },
   { id: "patientPortal", label: "بوابة المريض", icon: Users },
   { id: "doctorPortal", label: "بوابة الطبيب", icon: Stethoscope },
+  { id: "roles", label: "إدارة الأدوار", icon: ShieldCheck },
+  { id: "permissions", label: "إدارة الصلاحيات", icon: KeyRound },
 ];
 
 export default function App() {
