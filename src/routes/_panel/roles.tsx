@@ -1,6 +1,6 @@
 type Role = { id: string; name: string; isDefault: boolean; isStatic: boolean; isPublic: boolean; concurrencyStamp?: string };
 
-function RolesPage() {
+export default function RolesPage() {
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
