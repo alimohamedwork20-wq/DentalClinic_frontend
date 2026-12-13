@@ -1,20 +1,6 @@
-/**
- * صفحة تسجيل الدخول — نفس تصميم المرجع (بطاقة مقسومة: رسم الطبيب + فورم الدخول).
- *
- * الاستخدام: ضع الملف مكان src/routes/auth.tsx (نفس المسار /auth) — مفيش أي
- * تعديل مطلوب في routeTree.gen.ts لأنه route موجود بالفعل.
- *
- * لو عايز المكوّن بس من غير الراوت: امسح تصدير Route واستورد AuthPage.
- *
- * ملاحظات:
- * - الأزرق هنا مكتوب صريح (#0a63f7) مش من توكنز الـ theme، عشان التصميم ما يغيّرش
- *   براند التطبيق (primary عندك أخضر مزرق). لو عايزه يبقى أزرق في كل الموقع،
- *   غيّر --primary في src/styles.css وخُد الـ classes دي.
- * - الصفحة RTL لأن __root.tsx بيحط dir="rtl" على <html>، فالبطاقة بتتقلب تلقائيًا:
- *   الرسم يمين والفورم شمال.
- */
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+/** صفحة تسجيل الدخول وربطها بخدمة المصادقة. */
+import { useState } from "react";
+import { useNavigation } from "@/context/NavigationContext";
 import { CheckCircle2, Eye, EyeOff, Lock, Plus, Syringe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,23 +9,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { AuthService } from "@/services/AuthService";
 
-export const Route = createFileRoute("/auth")({
-  head: () => ({
-    meta: [
-      { title: "تسجيل الدخول | عيادة الابتسامة" },
-      { name: "description", content: "سجّل دخولك لمتابعة مواعيدك وجلساتك في عيادة الابتسامة." },
-      { property: "og:title", content: "تسجيل الدخول | عيادة الابتسامة" },
-      { property: "og:description", content: "دخول المرضى إلى بوابة عيادة الابتسامة." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: AuthPage,
-});
-
 /* ---------------------------------- نجوم الزينة --------------------------------- */
 
-function Spark({ className = "" }: { className?: string }) {
+function Spark({ className = "" }) {
   return (
     <svg viewBox="-16 -16 32 32" className={className} aria-hidden="true">
       <g stroke="currentColor" strokeWidth={3.2} strokeLinecap="round">
@@ -195,15 +167,15 @@ function DecorativeArcs() {
 
 /* --------------------------------- الصفحة --------------------------------- */
 
-export function AuthPage() {
-  const nav = useNavigate();
+export default function AuthPage() {
+  const { navigate } = useNavigation();
   const [tab, setTab] = useState("existing");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const onSubmit = async (e: FormEvent) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     if (!identifier.trim() || !password) {
       toast.error("أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور");
@@ -216,7 +188,7 @@ export function AuthPage() {
         throw new Error(result?.description || "تعذر تسجيل الدخول. راجع بيانات الحساب.");
       }
       toast.success("تم تسجيل الدخول بنجاح");
-      nav({ to: "/dashboard" });
+      navigate("dashboard");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "حدث خطأ أثناء تسجيل الدخول");
     } finally {
