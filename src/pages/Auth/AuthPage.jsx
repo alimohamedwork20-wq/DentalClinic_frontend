@@ -13,6 +13,15 @@ const initialRegister = {
   userName: "", email: "", phoneNumber: "", password: "", confirmPassword: "",
 };
 
+function Field({ label, id, ...props }) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id} className="text-xs font-semibold text-slate-600">{label}</Label>
+      <Input id={id} className={fieldClass} {...props} />
+    </div>
+  );
+}
+
 export default function AuthPage() {
   const { navigate } = useNavigation();
   const [mode, setMode] = useState("login");
@@ -60,7 +69,7 @@ export default function AuthPage() {
         fullName: register.fullName.trim(),
         address: register.address.trim(),
         gender: Number(register.gender),
-        dateOfBirth: new Date(register.dateOfBirth + "T00:00:00").toISOString(),
+        dateOfBirth: new Date(register.dateOfBirth + "T00:00:00.000Z").toISOString(),
         userName: register.userName.trim(),
         email: register.email.trim(),
         phoneNumber: register.phoneNumber.trim(),
@@ -139,13 +148,6 @@ export default function AuthPage() {
       setSubmitting(false);
     }
   };
-
-  const Field = ({ label, id, ...props }) => (
-    <div className="space-y-2">
-      <Label htmlFor={id} className="text-xs font-semibold text-slate-600">{label}</Label>
-      <Input id={id} className={fieldClass} {...props} />
-    </div>
-  );
 
   return (
     <div dir="rtl" className="flex min-h-screen items-center justify-center bg-[linear-gradient(135deg,#8bd2f4,#eaf4ff)] px-4 py-8">
