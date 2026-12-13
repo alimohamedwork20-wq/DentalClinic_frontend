@@ -1,7 +1,7 @@
 type Grant = { name: string; displayName?: string; isGranted: boolean; isEditable?: boolean };
 type Group = { name: string; displayName?: string; permissions?: Grant[] };
 
-function PermissionsPage() {
+export default function PermissionsPage() {
   const [roles, setRoles] = useState<{ id: string; name: string }[]>([]);
   const [roleName, setRoleName] = useState("");
   const [groups, setGroups] = useState<Group[]>([]);
