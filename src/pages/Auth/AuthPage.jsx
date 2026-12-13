@@ -1,344 +1,227 @@
-/** صفحة تسجيل الدخول وربطها بخدمة المصادقة. */
 import { useState } from "react";
 import { useNavigation } from "@/context/NavigationContext";
-import { CheckCircle2, Eye, EyeOff, Lock, Plus, Syringe } from "lucide-react";
+import { AuthService } from "@/services/AuthService";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { AuthService } from "@/services/AuthService";
+import { CheckCircle2, Eye, EyeOff, Lock, Plus, Syringe, ArrowRight, Mail, Smartphone } from "lucide-react";
 
-/* ---------------------------------- نجوم الزينة --------------------------------- */
-
-function Spark({ className = "" }) {
-  return (
-    <svg viewBox="-16 -16 32 32" className={className} aria-hidden="true">
-      <g stroke="currentColor" strokeWidth={3.2} strokeLinecap="round">
-        {[0, 30, 60, 90, 120, 150].map((deg) => (
-          <line key={deg} x1="0" y1="-13" x2="0" y2="13" transform={`rotate(${deg})`} />
-        ))}
-      </g>
-    </svg>
-  );
-}
-
-/* -------------------------------- رسم الطبيب -------------------------------- */
-
-function DoctorIllustration() {
-  return (
-    <svg
-      viewBox="14 40 372 390"
-      preserveAspectRatio="xMidYMax slice"
-      className="h-full w-full"
-      aria-hidden="true"
-    >
-      {/* الرقبة */}
-      <path d="M166 190 h68 v58 q-34 18 -68 0 Z" fill="#eab894" />
-      <path d="M166 190 h68 v20 q-34 22 -68 0 Z" fill="#d99f77" />
-      {/* البالطو */}
-      <path
-        d="M-6 430 C -6 330 40 272 108 250 L200 232 L292 250 C 360 272 406 330 406 430 Z"
-        fill="#ffffff"
-      />
-      <path d="M-6 430 C -6 330 40 272 108 250 L111 261 C 56 284 24 344 24 430 Z" fill="#f5f8fc" />
-      <path
-        d="M406 430 C 406 330 360 272 292 250 L289 261 C 344 284 376 344 376 430 Z"
-        fill="#f5f8fc"
-      />
-      {/* القميص */}
-      <path d="M152 240 L200 356 L248 240 L266 250 L200 384 L134 250 Z" fill="#dbe8f7" />
-      {/* الكرافة */}
-      <path d="M200 250 L214 262 L206 320 L200 340 L194 320 L186 262 Z" fill="#1f3a5f" />
-      <path d="M188 244 L212 244 L214 260 L186 260 Z" fill="#254a75" />
-      {/* الجاكتات */}
-      <path
-        d="M152 240 L198 358 L178 366 L124 252 Z"
-        fill="#ffffff"
-        stroke="#e8edf4"
-        strokeWidth={2}
-      />
-      <path
-        d="M248 240 L202 358 L222 366 L276 252 Z"
-        fill="#ffffff"
-        stroke="#e8edf4"
-        strokeWidth={2}
-      />
-      {/* السماعة */}
-      <path
-        d="M166 246 C 156 298 162 332 190 350"
-        stroke="#39424e"
-        strokeWidth={8}
-        fill="none"
-        strokeLinecap="round"
-      />
-      <path
-        d="M234 246 C 244 294 240 330 210 350"
-        stroke="#39424e"
-        strokeWidth={8}
-        fill="none"
-        strokeLinecap="round"
-      />
-      <path
-        d="M190 350 L210 364"
-        stroke="#39424e"
-        strokeWidth={8}
-        fill="none"
-        strokeLinecap="round"
-      />
-      <circle cx="214" cy="370" r="14" fill="#cfd6df" stroke="#39424e" strokeWidth={5} />
-      <circle cx="214" cy="370" r="4" fill="#39424e" />
-      {/* الأذن */}
-      <ellipse cx="137" cy="158" rx="11" ry="16" fill="#f0c39f" />
-      <ellipse cx="263" cy="158" rx="11" ry="16" fill="#f0c39f" />
-      {/* الوجه */}
-      <ellipse cx="200" cy="150" rx="64" ry="72" fill="#f7d2b0" />
-      {/* اللحية */}
-      <path
-        d="M138 152 C 142 200 164 226 200 226 C 236 226 258 200 262 152 C 254 194 234 210 200 210 C 166 210 146 194 138 152 Z"
-        fill="#d2d7dd"
-      />
-      {/* الشنب */}
-      <path
-        d="M176 186 C 185 179 195 179 200 184 C 205 179 215 179 224 186 C 214 191 207 191 200 189 C 193 191 186 191 176 186 Z"
-        fill="#c6ccd3"
-      />
-      {/* الشعر */}
-      <path
-        d="M136 146 C 132 96 158 70 200 70 C 242 70 268 96 264 146 C 258 116 242 100 214 94 C 196 90 174 96 160 108 C 146 120 139 132 136 146 Z"
-        fill="#c9ced6"
-      />
-      <path d="M148 120 C 160 104 178 96 198 96 C 182 100 166 110 156 126 Z" fill="#b9bfc8" />
-      {/* النظارة */}
-      <g fill="rgba(255,255,255,.42)" stroke="#2b3644" strokeWidth={4.2}>
-        <rect x="152" y="136" width="44" height="32" rx="12" />
-        <rect x="204" y="136" width="44" height="32" rx="12" />
-      </g>
-      <path
-        d="M196 150 L204 150 M152 148 L137 145 M248 148 L263 145"
-        stroke="#2b3644"
-        strokeWidth={4}
-        strokeLinecap="round"
-      />
-      {/* العين */}
-      <circle cx="174" cy="152" r="4.6" fill="#2b3644" />
-      <circle cx="226" cy="152" r="4.6" fill="#2b3644" />
-      {/* الحواجب */}
-      <path
-        d="M158 128 Q 174 121 190 127 M210 127 Q 226 121 242 128"
-        stroke="#aab1ba"
-        strokeWidth={5}
-        strokeLinecap="round"
-        fill="none"
-      />
-      {/* الأنف */}
-      <path
-        d="M200 158 L194 178 Q 200 183 207 178"
-        stroke="#dda87f"
-        strokeWidth={3.4}
-        fill="none"
-        strokeLinecap="round"
-      />
-      {/* الابتسامة */}
-      <path d="M178 192 Q 200 212 222 192 Q 200 222 178 192 Z" fill="#8a5340" />
-      <path d="M181 194 Q 200 204 219 194 Q 200 210 181 194 Z" fill="#ffffff" />
-    </svg>
-  );
-}
-
-/* ------------------------------- خطوط الخلفية ------------------------------- */
-
-function DecorativeArcs() {
-  return (
-    <svg
-      className="pointer-events-none absolute -top-12 -start-10 h-[200px] w-[240px] text-[#bed4f2] opacity-85 lg:-top-20 lg:-start-16 lg:h-[380px] lg:w-[460px] lg:opacity-100"
-      viewBox="0 0 460 380"
-      fill="none"
-      aria-hidden="true"
-    >
-      <g stroke="currentColor" strokeWidth="1.2" fill="none">
-        {[120, 165, 210, 255, 300, 345, 390].map((r) => (
-          <circle key={r} cx="58" cy="78" r={r} />
-        ))}
-      </g>
-    </svg>
-  );
-}
-
-/* --------------------------------- الصفحة --------------------------------- */
+const fieldClass = "h-11 rounded-xl border-slate-200 bg-slate-50 focus-visible:bg-white";
+const initialRegister = {
+  fullName: "", address: "", gender: "1", dateOfBirth: "",
+  userName: "", email: "", phoneNumber: "", password: "", confirmPassword: "",
+};
 
 export default function AuthPage() {
   const { navigate } = useNavigation();
-  const [tab, setTab] = useState("existing");
+  const [mode, setMode] = useState("login");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [register, setRegister] = useState(initialRegister);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [resetPassword, setResetPassword] = useState("");
+  const [resetConfirmPassword, setResetConfirmPassword] = useState("");
+  const [resetUserId, setResetUserId] = useState("");
+  const [resetVerified, setResetVerified] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const onSubmit = async (e) => {
-    e.preventDefault();
-    if (!identifier.trim() || !password) {
-      toast.error("أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور");
-      return;
-    }
+  const updateRegister = (key, value) => setRegister((current) => ({ ...current, [key]: value }));
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    if (!identifier.trim() || !password) return toast.error("أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور");
     setSubmitting(true);
     try {
       const result = await AuthService.login(identifier.trim(), password, true);
-      if (result?.result !== 1) {
-        throw new Error(result?.description || "تعذر تسجيل الدخول. راجع بيانات الحساب.");
-      }
+      if (result?.result !== 1) throw new Error(result?.description || "تعذر تسجيل الدخول. راجع بيانات الحساب.");
       toast.success("تم تسجيل الدخول بنجاح");
       navigate("dashboard");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "حدث خطأ أثناء تسجيل الدخول");
+      toast.error(error.message || "حدث خطأ أثناء تسجيل الدخول");
     } finally {
       setSubmitting(false);
     }
   };
 
+  const handleRegister = async (event) => {
+    event.preventDefault();
+    const required = ["fullName", "userName", "email", "phoneNumber", "dateOfBirth", "password", "confirmPassword"];
+    if (required.some((key) => !String(register[key] ?? "").trim())) {
+      return toast.error("من فضلك أكمل كل البيانات المطلوبة");
+    }
+    if (register.password !== register.confirmPassword) return toast.error("كلمتا المرور غير متطابقتين");
+    if (register.password.length < 6) return toast.error("كلمة المرور قصيرة جدًا");
+    setSubmitting(true);
+    try {
+      const payload = {
+        fullName: register.fullName.trim(),
+        address: register.address.trim(),
+        gender: Number(register.gender),
+        dateOfBirth: new Date(register.dateOfBirth + "T00:00:00").toISOString(),
+        userName: register.userName.trim(),
+        email: register.email.trim(),
+        phoneNumber: register.phoneNumber.trim(),
+        password: register.password,
+        confirmPassword: register.confirmPassword,
+      };
+      await AuthService.register(payload);
+      toast.success("تم إنشاء حسابك بنجاح. يمكنك تسجيل الدخول الآن.");
+      setIdentifier(register.userName);
+      setPassword("");
+      setMode("login");
+    } catch (error) {
+      toast.error(error.message || "فشل إنشاء الحساب");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSendResetCode = async (event) => {
+    event.preventDefault();
+    if (!forgotEmail.trim()) return toast.error("اكتب البريد الإلكتروني أولًا");
+    setSubmitting(true);
+    try {
+      const result = await AuthService.sendPasswordResetCode({
+        email: forgotEmail.trim(),
+        appName: "DentalClinic",
+      });
+      const userId = result?.userId || result?.id || result?.result?.userId || "";
+      setResetUserId(userId);
+      setResetVerified(false);
+      toast.success("لو الحساب موجود، هيتم إرسال كود استعادة كلمة المرور إلى بريدك.");
+      setMode("reset");
+    } catch (error) {
+      toast.error(error.message || "تعذر إرسال كود الاستعادة");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleVerifyResetCode = async (event) => {
+    event.preventDefault();
+    if (!resetUserId) return toast.error("الـ API لم يرجع userId. نحتاج نراجع استجابة إرسال الكود.");
+    if (!resetCode.trim()) return toast.error("أدخل كود الاستعادة");
+    setSubmitting(true);
+    try {
+      await AuthService.verifyPasswordResetToken({ userId: resetUserId, resetToken: resetCode.trim() });
+      setResetVerified(true);
+      toast.success("تم التحقق من الكود");
+    } catch (error) {
+      toast.error(error.message || "الكود غير صحيح أو انتهت صلاحيته");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResetPassword = async (event) => {
+    event.preventDefault();
+    if (resetPassword.length < 6) return toast.error("كلمة المرور قصيرة جدًا");
+    if (resetPassword !== resetConfirmPassword) return toast.error("كلمتا المرور غير متطابقتين");
+    setSubmitting(true);
+    try {
+      await AuthService.resetPassword({
+        userId: resetUserId,
+        resetToken: resetCode.trim(),
+        password: resetPassword,
+      });
+      toast.success("تم تغيير كلمة المرور. سجل الدخول بكلمتك الجديدة.");
+      setMode("login");
+      setPassword("");
+      setResetCode("");
+      setResetPassword("");
+      setResetConfirmPassword("");
+    } catch (error) {
+      toast.error(error.message || "تعذر تغيير كلمة المرور");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const Field = ({ label, id, ...props }) => (
+    <div className="space-y-2">
+      <Label htmlFor={id} className="text-xs font-semibold text-slate-600">{label}</Label>
+      <Input id={id} className={fieldClass} {...props} />
+    </div>
+  );
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,#86d1f5_0%,#9bd6f6_55%,#a4daf7_100%)] px-4 py-8 sm:px-5 sm:py-10">
-      <div className="grid w-full max-w-[1180px] overflow-hidden rounded-[24px] bg-white shadow-[0_40px_80px_-34px_rgba(9,52,105,0.40),0_2px_8px_rgba(9,52,105,0.06)] sm:rounded-[30px] lg:min-h-[680px] lg:grid-cols-2">
-        {/* ============ لوحة الرسم ============ */}
-        <section className="relative flex flex-col overflow-hidden bg-[linear-gradient(202deg,#f9fbff_0%,#eaf3fe_46%,#d6e8fd_100%)] px-[22px] pt-7 sm:px-9 sm:pt-10 lg:px-[34px] lg:pt-[42px]">
-          <DecorativeArcs />
-
-          <h1 className="relative font-display text-[19px] font-bold leading-[1.36] tracking-[-0.3px] text-[#0b1727] sm:text-[22px] lg:text-[25px]">
-            احمِ نفسك وعائلتك <span aria-hidden="true">—</span>
-            <Spark className="ms-1 inline-block h-[1.02em] w-[1.02em] -translate-y-[0.12em] text-[#1668f5]" />
-            <br /> مواعيد أونلاين بسهولة.
-          </h1>
-
-          <Spark className="mt-2.5 ms-0.5 h-4 w-4 text-[#1668f5] lg:h-5 lg:w-5" />
-
-          <div className="relative mt-3.5 h-[340px] w-full overflow-hidden rounded-[28px] bg-[#1a7bf7] lg:mt-3.5 lg:h-auto lg:min-h-[300px] lg:flex-1 lg:rounded-[40px]">
-            <DoctorIllustration />
-
-            <span className="absolute start-[5%] top-[61%] inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-2 text-[11px] font-semibold text-[#16233a] shadow-[0_6px_14px_-6px_rgba(8,38,80,0.35)] lg:gap-[7px] lg:px-[13px] lg:text-xs">
-              <Syringe className="h-3.5 w-3.5 shrink-0 text-[#1668f5]" />
-              ١٢٬٠٠٠+ مريض
-            </span>
-
-            <span className="absolute end-[3%] bottom-[10%] inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-2 text-[11px] font-semibold text-[#16233a] shadow-[0_6px_14px_-6px_rgba(8,38,80,0.35)] lg:gap-[7px] lg:px-[13px] lg:text-xs">
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-              ٩٨٪ رضا المرضى
-            </span>
+    <div dir="rtl" className="flex min-h-screen items-center justify-center bg-[linear-gradient(135deg,#8bd2f4,#eaf4ff)] px-4 py-8">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl lg:min-h-[650px] lg:grid-cols-[0.9fr_1.1fr]">
+        <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-600 to-sky-400 p-10 text-white lg:flex">
+          <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full border border-white/20" />
+          <div className="absolute -left-12 -top-12 h-56 w-56 rounded-full border border-white/20" />
+          <div className="relative flex items-center gap-3 text-xl font-bold"><span className="grid h-11 w-11 place-items-center rounded-xl bg-white/15"><Plus /></span> عيادة الابتسامة</div>
+          <div className="relative space-y-5">
+            <div className="mx-auto grid h-64 w-64 place-items-center rounded-full bg-white/15 text-8xl">🦷</div>
+            <h1 className="text-center text-3xl font-bold">ابتسامتك تبدأ من هنا</h1>
+            <p className="text-center leading-8 text-blue-50">احجز موعدك وتابع ملفك الطبي بسهولة وأمان.</p>
           </div>
+          <div className="relative flex justify-center gap-6 text-sm text-blue-50"><span className="flex items-center gap-2"><CheckCircle2 size={17}/> رعاية موثوقة</span><span className="flex items-center gap-2"><Syringe size={17}/> متابعة مستمرة</span></div>
         </section>
 
-        {/* ============ لوحة الفورم ============ */}
-        <section className="flex flex-col px-[22px] pb-8 pt-7 sm:px-9 lg:px-[52px] lg:pb-11 lg:pt-9">
-          <div className="mb-5 flex items-center gap-2.5 lg:mb-[26px]">
-            <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] bg-[#1668f5]">
-              <Plus className="h-[18px] w-[18px] text-white" strokeWidth={3.2} />
-            </span>
-            <span className="font-display text-lg font-bold tracking-[-0.2px] text-[#0b1727]">
-              عيادة الابتسامة
-            </span>
-          </div>
+        <section className="flex min-w-0 flex-col justify-center px-5 py-8 sm:px-10 lg:px-14">
+          <div className="mb-7 flex items-center gap-3 lg:hidden"><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white"><Plus /></span><span className="text-lg font-bold text-slate-900">عيادة الابتسامة</span></div>
 
-          <Tabs value={tab} onValueChange={setTab} dir="rtl">
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl bg-[#f1f2f4] p-1">
-              <TabsTrigger
-                value="new"
-                className="rounded-[9px] py-2.5 text-[13.5px] font-medium text-[#8b929d] data-[state=active]:bg-white data-[state=active]:font-semibold data-[state=active]:text-[#0a63f7] data-[state=active]:shadow-[0_1px_3px_rgba(16,24,40,0.10)]"
-              >
-                مريض جديد
-              </TabsTrigger>
-              <TabsTrigger
-                value="existing"
-                className="rounded-[9px] py-2.5 text-[13.5px] font-medium text-[#8b929d] data-[state=active]:bg-white data-[state=active]:font-semibold data-[state=active]:text-[#0a63f7] data-[state=active]:shadow-[0_1px_3px_rgba(16,24,40,0.10)]"
-              >
-                مريض مسجّل
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <h2 className="mt-5 font-display text-[21px] font-bold tracking-[-0.3px] text-[#0d1b2a] lg:mt-[26px] lg:text-[23px]">
-            ادخل لتبدأ جلستك
-          </h2>
-          <p className="mt-1.5 text-[13.5px] text-[#98a0ac]">تسجيل آمن وسريع وسهل</p>
-
-          <form onSubmit={onSubmit} noValidate>
-            <div className="mt-5">
-              <Label
-                htmlFor="identifier"
-                className="mb-2 block text-[12.5px] font-medium text-[#5b6472]"
-              >
-                البريد الإلكتروني / الجوال
-              </Label>
-              <div className="flex h-[46px] items-center gap-2.5 rounded-[11px] border border-[#eceef2] bg-[#f6f7f9] px-3.5 transition-colors focus-within:border-[#b9d4ff] focus-within:bg-white focus-within:ring-[3px] focus-within:ring-[#1668f5]/10">
-                <span className="flex shrink-0 items-center gap-2 text-[13.5px] font-semibold text-[#0a63f7]">
-                  EG +20
-                  <span className="h-[18px] w-px bg-[#dfe3ea]" />
-                </span>
-                <Input
-                  id="identifier"
-                  dir="ltr"
-                  type="text"
-                  inputMode="tel"
-                  autoComplete="username"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  className="h-full rounded-none border-0 bg-transparent px-0 text-right text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
-                />
-              </div>
+          {mode === "login" && <>
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-slate-900">أهلًا بعودتك</h2>
+              <p className="mt-2 text-sm text-slate-500">سجّل الدخول أو أنشئ حساب مريض جديد.</p>
             </div>
-
-            <div className="mt-5">
-              <Label
-                htmlFor="password"
-                className="mb-2 block text-[12.5px] font-medium text-[#5b6472]"
-              >
-                كلمة المرور
-              </Label>
-              <div className="flex h-[46px] items-center gap-2.5 rounded-[11px] border border-[#eceef2] bg-[#f6f7f9] px-3.5 transition-colors focus-within:border-[#b9d4ff] focus-within:bg-white focus-within:ring-[3px] focus-within:ring-[#1668f5]/10">
-                <Lock className="h-[15px] w-[15px] shrink-0 text-[#6b7280]" />
-                <Input
-                  id="password"
-                  dir="ltr"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-full rounded-none border-0 bg-transparent px-0 text-right text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                  className="grid shrink-0 cursor-pointer place-items-center p-0.5 text-[#9aa1ad] transition-colors hover:text-[#6b7280]"
-                >
-                  {showPassword ? (
-                    <Eye className="h-[18px] w-[18px]" />
-                  ) : (
-                    <EyeOff className="h-[18px] w-[18px]" />
-                  )}
-                </button>
-              </div>
-              <a
-                href="#"
-                className="mt-2.5 inline-block text-[11.5px] text-[#7b8494] underline underline-offset-2 transition-colors hover:text-[#0a63f7]"
-              >
-                نسيت كلمة المرور؟
-              </a>
+            <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+              <button type="button" onClick={() => setMode("register")} className="rounded-lg px-3 py-3 text-sm font-semibold text-slate-500 hover:bg-white">مريض جديد</button>
+              <button type="button" className="rounded-lg bg-white px-3 py-3 text-sm font-semibold text-blue-600 shadow-sm">مريض مسجّل</button>
             </div>
+            <form onSubmit={handleLogin} className="space-y-5">
+              <Field id="identifier" label="البريد الإلكتروني / اسم المستخدم / الجوال" value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" placeholder="أدخل بيانات حسابك" />
+              <div className="space-y-2">
+                <Label htmlFor="login-password" className="text-xs font-semibold text-slate-600">كلمة المرور</Label>
+                <div className="relative"><Input id="login-password" className={fieldClass + " pl-11"} type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /><button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute left-3 top-3 text-slate-400" aria-label="إظهار أو إخفاء كلمة المرور">{showPassword ? <Eye size={18}/> : <EyeOff size={18}/>}</button></div>
+              </div>
+              <button type="button" onClick={() => { setForgotEmail(identifier.includes("@") ? identifier : ""); setMode("forgot"); }} className="text-sm text-blue-600 hover:underline">نسيت كلمة المرور؟</button>
+              <Button type="submit" disabled={submitting} className="h-12 w-full rounded-xl bg-blue-600 text-base hover:bg-blue-700">{submitting ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}</Button>
+              <button type="button" onClick={() => setMode("code")} className="flex w-full items-center justify-center gap-2 py-2 text-sm font-semibold text-blue-600 hover:underline"><Smartphone size={17}/> الدخول بكود</button>
+            </form>
+          </>}
 
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="mt-6 h-12 w-full cursor-pointer rounded-[11px] bg-[#0a63f7] text-[15px] font-semibold text-white shadow-none transition-colors hover:bg-[#0a58dd]"
-            >
-              {submitting ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
-            </Button>
-          </form>
+          {mode === "register" && <>
+            <button type="button" onClick={() => setMode("login")} className="mb-5 flex items-center gap-2 self-start text-sm text-blue-600"><ArrowRight size={17}/> رجوع لتسجيل الدخول</button>
+            <h2 className="text-2xl font-bold text-slate-900">إنشاء حساب مريض</h2>
+            <p className="mb-5 mt-2 text-sm text-slate-500">أدخل بياناتك كما هي مطلوبة لإنشاء الحساب.</p>
+            <form onSubmit={handleRegister} className="grid max-h-[62vh] grid-cols-1 gap-4 overflow-y-auto px-1 sm:grid-cols-2">
+              <div className="sm:col-span-2"><Field id="fullName" label="الاسم بالكامل" value={register.fullName} onChange={(e) => updateRegister("fullName", e.target.value)} autoComplete="name" /></div>
+              <Field id="userName" label="اسم المستخدم" value={register.userName} onChange={(e) => updateRegister("userName", e.target.value)} autoComplete="username" />
+              <Field id="email" label="البريد الإلكتروني" type="email" value={register.email} onChange={(e) => updateRegister("email", e.target.value)} autoComplete="email" />
+              <Field id="phoneNumber" label="رقم الهاتف" type="tel" value={register.phoneNumber} onChange={(e) => updateRegister("phoneNumber", e.target.value)} autoComplete="tel" />
+              <Field id="dateOfBirth" label="تاريخ الميلاد" type="date" value={register.dateOfBirth} onChange={(e) => updateRegister("dateOfBirth", e.target.value)} />
+              <div className="space-y-2"><Label htmlFor="gender" className="text-xs font-semibold text-slate-600">النوع</Label><select id="gender" value={register.gender} onChange={(e) => updateRegister("gender", e.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"><option value="1">ذكر</option><option value="2">أنثى</option></select></div>
+              <Field id="address" label="العنوان" value={register.address} onChange={(e) => updateRegister("address", e.target.value)} />
+              <Field id="register-password" label="كلمة المرور" type="password" value={register.password} onChange={(e) => updateRegister("password", e.target.value)} autoComplete="new-password" />
+              <Field id="confirmPassword" label="تأكيد كلمة المرور" type="password" value={register.confirmPassword} onChange={(e) => updateRegister("confirmPassword", e.target.value)} autoComplete="new-password" />
+              <div className="pt-2 sm:col-span-2"><Button type="submit" disabled={submitting} className="h-12 w-full rounded-xl bg-blue-600 hover:bg-blue-700">{submitting ? "جارٍ إنشاء الحساب..." : "إنشاء حساب المريض"}</Button></div>
+            </form>
+          </>}
 
-          <a
-            href="#"
-            className="mt-5 self-center text-[13.5px] font-semibold text-[#0a63f7] hover:underline"
-          >
-            الدخول بكود
-          </a>
+          {mode === "forgot" && <>
+            <button type="button" onClick={() => setMode("login")} className="mb-5 flex items-center gap-2 self-start text-sm text-blue-600"><ArrowRight size={17}/> رجوع لتسجيل الدخول</button>
+            <div className="mb-6"><div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-600"><Mail/></div><h2 className="text-2xl font-bold text-slate-900">نسيت كلمة المرور؟</h2><p className="mt-2 text-sm leading-6 text-slate-500">اكتب البريد الإلكتروني المرتبط بحسابك وسنرسل لك كود الاستعادة.</p></div>
+            <form onSubmit={handleSendResetCode} className="space-y-5"><Field id="forgot-email" label="البريد الإلكتروني" type="email" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} autoComplete="email"/><Button type="submit" disabled={submitting} className="h-12 w-full rounded-xl bg-blue-600 hover:bg-blue-700">{submitting ? "جارٍ الإرسال..." : "إرسال كود الاستعادة"}</Button></form>
+          </>}
+
+          {mode === "reset" && <>
+            <button type="button" onClick={() => setMode("forgot")} className="mb-5 flex items-center gap-2 self-start text-sm text-blue-600"><ArrowRight size={17}/> تغيير البريد الإلكتروني</button>
+            <h2 className="text-2xl font-bold text-slate-900">استعادة كلمة المرور</h2>
+            <p className="mb-5 mt-2 text-sm text-slate-500">أدخل الكود الذي وصلك على البريد الإلكتروني.</p>
+            {!resetVerified ? <form onSubmit={handleVerifyResetCode} className="space-y-5"><Field id="reset-code" label="كود الاستعادة" value={resetCode} onChange={(e) => setResetCode(e.target.value)} autoComplete="one-time-code"/><Button type="submit" disabled={submitting} className="h-12 w-full rounded-xl bg-blue-600 hover:bg-blue-700">{submitting ? "جارٍ التحقق..." : "تحقق من الكود"}</Button></form> : <form onSubmit={handleResetPassword} className="space-y-5"><Field id="new-password" label="كلمة المرور الجديدة" type="password" value={resetPassword} onChange={(e) => setResetPassword(e.target.value)} autoComplete="new-password"/><Field id="confirm-new-password" label="تأكيد كلمة المرور" type="password" value={resetConfirmPassword} onChange={(e) => setResetConfirmPassword(e.target.value)} autoComplete="new-password"/><Button type="submit" disabled={submitting} className="h-12 w-full rounded-xl bg-blue-600 hover:bg-blue-700">{submitting ? "جارٍ الحفظ..." : "تغيير كلمة المرور"}</Button></form>}
+          </>}
+
+          {mode === "code" && <>
+            <button type="button" onClick={() => setMode("login")} className="mb-5 flex items-center gap-2 self-start text-sm text-blue-600"><ArrowRight size={17}/> رجوع لتسجيل الدخول</button>
+            <div className="mb-6"><div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-600"><Smartphone/></div><h2 className="text-2xl font-bold text-slate-900">الدخول بالكود</h2><p className="mt-2 text-sm leading-6 text-slate-500">واجهة الدخول بالكود جاهزة للتوصيل، لكن خدمة إرسال كود تسجيل الدخول والتحقق منه غير موجودة ضمن خدمات الـ API الحالية.</p></div>
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800">محتاجين نحدد مسارات الـ API الخاصة بإرسال كود الدخول والتحقق منه من الـ Swagger قبل ربطها، حتى لا نرسل طلبات إلى Endpoints غير موجودة.</div>
+          </>}
         </section>
       </div>
     </div>
