@@ -27,8 +27,8 @@ import ServicesPage from "@/pages/Services/ServicesPage";
 import VisitsPage from "@/pages/Visits/VisitsPage";
 import PatientPortalPage from "@/pages/PatientPortal/PatientPortalPage";
 import DoctorPortalPage from "@/pages/DoctorPortal/DoctorPortalPage";
-import RolesPage from "@/routes/_panel/roles";
-import PermissionsPage from "@/routes/_panel/permissions";
+import RolesPage from "@/pages/Roles/RolesPage";
+import PermissionsPage from "@/pages/Permissions/PermissionsPage";
 
 const pages = {
   landing: LandingPage,
