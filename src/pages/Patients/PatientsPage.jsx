@@ -1,42 +1,26 @@
-import { FileText } from "lucide-react";
-import { CrudPage } from "@/components/shared/CrudPage";
+import { useCallback,useEffect,useState } from "react";
+import { RefreshCw,Search,ChevronRight,ChevronLeft } from "lucide-react";
+import { toast } from "sonner";
+import { PatientService } from "@/services/PatientService";
 import { Button } from "@/components/ui/button";
-import CreatePatientModal from "@/pages/Patients/CreatePatientModal";
-import EditPatientModal from "@/pages/Patients/EditPatientModal";
-import AppLink from "@/components/AppLink";
-
-export const patientFields = [
-  { name: "full_name", label: "الاسم الكامل", required: true },
-  { name: "phone", label: "رقم الجوال", type: "tel", required: true },
-  { name: "email", label: "البريد الإلكتروني", type: "email" },
-  { name: "gender", label: "الجنس", type: "select", options: [{ value: "ذكر", label: "ذكر" }, { value: "أنثى", label: "أنثى" }] },
-  { name: "birth_date", label: "تاريخ الميلاد", type: "date" },
-  { name: "address", label: "العنوان" },
-  { name: "medical_notes", label: "ملاحظات طبية (حساسية، أمراض مزمنة...)", type: "textarea" },
-];
-
-export default function PatientsPage() {
-  return (
-    <CrudPage
-      CreateModal={CreatePatientModal}
-      EditModal={EditPatientModal}
-      title="سجلات المرضى"
-      subtitle="ملفات مبسطة لكل مريض"
-      table="patients"
-      addLabel="إضافة مريض"
-      searchKeys={["full_name", "phone"]}
-      fields={patientFields}
-      columns={[
-        { label: "الاسم", render: (r) => <span className="font-medium">{r.full_name}</span> },
-        { label: "الجوال", render: (r) => <span dir="ltr">{r.phone}</span> },
-        { label: "الجنس", render: (r) => r.gender ?? "—" },
-        { label: "ملاحظات", render: (r) => <span className="text-destructive text-xs">{r.medical_notes}</span> },
-      ]}
-      extraActions={(r) => (
-        <Button asChild size="icon" variant="ghost" aria-label="الملف">
-          <AppLink to="/patients/$id" params={{ id: r.id }}><FileText className="h-4 w-4 text-primary" /></AppLink>
-        </Button>
-      )}
-    />
-  );
+import { Input } from "@/components/ui/input";
+import { useLocalization } from "@/context/LocalizationContext";
+const SIZE=10;
+export default function PatientsPage(){
+ const {localize,direction}=useLocalization();
+ const [items,setItems]=useState([]),[total,setTotal]=useState(0),[loading,setLoading]=useState(true);
+ const [filter,setFilter]=useState(""),[gender,setGender]=useState(""),[sorting,setSorting]=useState("FullName"),[page,setPage]=useState(0);
+ const load=useCallback(async()=>{setLoading(true);try{const r=await PatientService.getList({filter:filter.trim()||undefined,gender:gender?Number(gender):undefined,sorting,skipCount:page*SIZE,maxResultCount:SIZE});setItems(r.items||[]);setTotal(r.totalCount||0);}catch(e){toast.error(e?.message||localize("تعذر تحميل المرضى"));}finally{setLoading(false);}},[filter,gender,sorting,page,localize]);
+ useEffect(()=>{void load();},[load]);
+ const pages=Math.max(1,Math.ceil(total/SIZE)),update=setter=>e=>{setter(e.target.value);setPage(0);};
+ return <div className="space-y-6" dir={direction}>
+  <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-bold">{localize("إدارة المرضى")}</h1><p className="mt-1 text-sm text-muted-foreground">{localize("عرض سجلات المرضى من قاعدة البيانات.")}</p></div><Button variant="outline" onClick={()=>void load()} disabled={loading}><RefreshCw className="ml-2 h-4 w-4"/>{localize("تحديث")}</Button></div>
+  <div className="flex flex-wrap gap-3 rounded-2xl border bg-card p-4"><div className="relative min-w-56 flex-1"><Search className="absolute right-3 top-3 h-4 w-4 text-muted-foreground"/><Input value={filter} onChange={update(setFilter)} placeholder={localize("ابحث باسم المريض...")} className="pr-9"/></div>
+   <select value={gender} onChange={update(setGender)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="">{localize("كل الأنواع")}</option><option value="1">{localize("ذكر")}</option><option value="2">{localize("أنثى")}</option></select>
+   <select value={sorting} onChange={update(setSorting)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="FullName">{localize("الاسم تصاعدي")}</option><option value="FullName DESC">{localize("الاسم تنازلي")}</option><option value="CreationTime DESC">{localize("الأحدث أولاً")}</option><option value="CreationTime">{localize("الأقدم أولاً")}</option></select></div>
+  <div className="overflow-hidden rounded-2xl border bg-card"><div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-secondary/60"><tr>{["اسم المريض","النوع","العنوان","تاريخ الميلاد"].map(x=><th key={x} className="px-4 py-3 text-right font-semibold">{localize(x)}</th>)}</tr></thead><tbody>
+   {loading?<tr><td colSpan={4} className="p-8 text-center text-muted-foreground">{localize("جارٍ تحميل البيانات...")}</td></tr>:!items.length?<tr><td colSpan={4} className="p-8 text-center text-muted-foreground">{localize("لا توجد نتائج مطابقة.")}</td></tr>:items.map(p=><tr key={p.id} className="border-t hover:bg-muted/40"><td className="px-4 py-3 font-medium">{p.fullName||"—"}</td><td className="px-4 py-3">{p.gender===1?localize("ذكر"):p.gender===2?localize("أنثى"):"—"}</td><td className="px-4 py-3">{p.address||"—"}</td><td className="px-4 py-3">{p.dateOfBirth?new Date(p.dateOfBirth).toLocaleDateString():"—"}</td></tr>)}
+  </tbody></table></div></div>
+  <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">{localize("إجمالي النتائج")}: {total} · {localize("الصفحة")} {page+1} {localize("من")} {pages}</p><div className="flex gap-2"><Button variant="outline" size="sm" disabled={loading||page===0} onClick={()=>setPage(p=>p-1)}><ChevronRight className="ml-1 h-4 w-4"/>{localize("السابق")}</Button><Button variant="outline" size="sm" disabled={loading||page+1>=pages} onClick={()=>setPage(p=>p+1)}>{localize("التالي")}<ChevronLeft className="mr-1 h-4 w-4"/></Button></div></div>
+ </div>;
 }
