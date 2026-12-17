@@ -107,6 +107,7 @@ function AppContent() {
     <AuthorizationProvider value={{ grantedPolicies }}>
       <NavigationContext.Provider value={{ ...location, navigate }}>
         <Toaster position="top-center" richColors />
+        {!isPanel && <div className="fixed left-4 top-4 z-50"><LanguageButton /></div>}
         {!isPanel ? <ActivePage /> : (
           <div className="flex min-h-screen">
             {mobileOpen && <div className="fixed inset-0 z-30 bg-foreground/30 md:hidden" onClick={() => setMobileOpen(false)} />}
