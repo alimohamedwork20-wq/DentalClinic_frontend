@@ -1,8 +1,8 @@
 import { apiRequest } from "./http";
 
 export const AuthService = {
-  getApplicationConfiguration: (includeLocalizationResources = true) =>
-    apiRequest("/api/abp/application-configuration", { query: { IncludeLocalizationResources: includeLocalizationResources } }),
+  getApplicationConfiguration: (includeLocalizationResources = true, cultureName) =>
+    apiRequest("/api/abp/application-configuration", { query: { IncludeLocalizationResources: includeLocalizationResources, CultureName: cultureName } }),
   login: (userNameOrEmailAddress, password, rememberMe = true) =>
     apiRequest("/api/account/login", { method: "POST", body: { userNameOrEmailAddress, password, rememberMe } }),
   logout: () => apiRequest("/api/account/logout"),
