@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://localhost:44371";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:44371").replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(message, status, details) {
@@ -25,11 +25,7 @@ export async function apiRequest(path, options = {}) {
     });
   }
 
-  const requestHeaders = {
-    Accept: "application/json",
-    "X-Requested-With": "XMLHttpRequest",
-    ...headers,
-  };
+  const requestHeaders = { Accept: "application/json", "X-Requested-With": "XMLHttpRequest", ...headers };
   if (body !== undefined) requestHeaders["Content-Type"] = "application/json";
   const antiForgery = getAntiForgeryToken();
   if (antiForgery && !["GET", "HEAD", "OPTIONS"].includes((init.method || "GET").toUpperCase())) {
@@ -46,18 +42,10 @@ export async function apiRequest(path, options = {}) {
   const raw = response.status === 204 ? "" : await response.text();
   let data = null;
   if (raw) {
-    try {
-      data = JSON.parse(raw);
-    } catch {
-      data = raw;
-    }
+    try { data = JSON.parse(raw); } catch { data = raw; }
   }
   if (!response.ok) {
-    const message =
-      data?.error?.message ||
-      data?.error?.details ||
-      data?.message ||
-      `Request failed (${response.status})`;
+    const message = data?.error?.message || data?.error?.details || data?.message || `Request failed (${response.status})`;
     throw new ApiError(message, response.status, data);
   }
   return data;
