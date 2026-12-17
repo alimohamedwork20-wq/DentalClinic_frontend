@@ -12,7 +12,9 @@ import { PERMISSIONS, useAuthorization } from "@/services/Authorization";
 
 type Role = { id: string; name: string; isDefault: boolean; isStatic: boolean; isPublic: boolean; concurrencyStamp?: string };
 
-export default function RolesPage() {\n  const { localize } = useLocalization();\n  const { can } = useAuthorization();
+export default function RolesPage() {
+  const { localize } = useLocalization();
+  const { can } = useAuthorization();
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
