@@ -170,9 +170,9 @@ function pageResourceName(folderName) {
 
 function parseJsonResponse(raw) {
   const cleaned = String(raw || "")
-    .replace(/^\\uFEFF/, "")
-    .replace(/^\\s*```(?:json)?\\s*/i, "")
-    .replace(/\\s*```\\s*$/, "")
+    .replace(/^\uFEFF/, "")
+    .replace(/^\s*```(?:json)?\s*/i, "")
+    .replace(/\s*```\s*$/, "")
     .trim();
 
   try { return JSON.parse(cleaned); } catch {}
@@ -240,7 +240,7 @@ async function translateBatch(entries, apiKey) {
       "OpenRouter returned malformed or truncated JSON. Model: " + (payload.model || MODEL) +
       "; provider: " + (payload.provider || "unknown") +
       "; finish_reason: " + (choice.finish_reason || "unknown") +
-      "; response preview: " + responseContent.slice(0, 500).replace(/\\s+/g, " ")
+      "; response preview: " + responseContent.slice(0, 500).replace(/\s+/g, " ")
     );
   }
 
