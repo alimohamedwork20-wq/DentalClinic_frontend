@@ -89,12 +89,9 @@ function AppContent() {
   const ActivePage = pages[location.page];
   const isPanel = !["landing", "auth"].includes(location.page);
   const isPatientPortal = location.page === "patientPortal";
-  const isDoctorPortal = location.page === "doctorPortal";
   const visibleNavigationItems = isPatientPortal
     ? [{ id: "patientPortal", label: "بوابة المريض", icon: Users }]
-    : isDoctorPortal
-      ? [{ id: "doctorPortal", label: "بوابة الطبيب", icon: Stethoscope }]
-      : navigationItems;
+    : navigationItems;
 
   return (
     <AuthorizationProvider value={{ grantedPolicies }}>
@@ -130,7 +127,7 @@ function AppContent() {
                 ))}
               </nav>
               <div className="border-t border-sidebar-border p-4">
-                <div className="mb-1 text-sm font-semibold"><LocalizedLabel value={isPatientPortal ? "حساب المريض" : isDoctorPortal ? "حساب الطبيب" : "مدير العيادة"} /></div>
+                <div className="mb-1 text-sm font-semibold"><LocalizedLabel value={isPatientPortal ? "حساب المريض" : "مدير العيادة"} /></div>
                 <div className="mb-3 text-xs opacity-70"><LocalizedLabel value="وضع تجريبي — بيانات وهمية" /></div>
                 <button type="button" onClick={handleLogout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-sidebar-accent">
                   <LogOut className="h-4 w-4" /><LocalizedLabel value="تسجيل الخروج" />
