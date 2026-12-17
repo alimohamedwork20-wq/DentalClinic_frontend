@@ -1,9 +1,28 @@
 import { createContext, useContext } from "react";
 
-// Replace each empty value with the exact permission name registered in your ABP backend.
+// These names match the ABP permission constants in the backend.
 export const PERMISSIONS = Object.freeze({
-  Patients: { View: "", Create: "", Update: "", Delete: "" },
-  Doctors: { View: "", Create: "", Update: "", Delete: "" },
+  Patients: {
+    View: "DentalClinic.Patients.ListPatients",
+    Get: "DentalClinic.Patients.GetPatient",
+    Create: "DentalClinic.Patients.CreateUpdatePatient",
+    Update: "DentalClinic.Patients.CreateUpdatePatient",
+    Delete: "DentalClinic.Patients.DeletePatient",
+  },
+  Doctors: {
+    View: "DentalClinic.Doctors.ListDoctors",
+    Get: "DentalClinic.Doctors.GetDoctor",
+    Create: "DentalClinic.Doctors.CreateUpdateDoctor",
+    Update: "DentalClinic.Doctors.CreateUpdateDoctor",
+    Delete: "DentalClinic.Doctors.DeleteDoctor",
+  },
+  Specialties: {
+    View: "DentalClinic.Specialties.ListSpecialties",
+    Get: "DentalClinic.Specialties.GetSpecialty",
+    Create: "DentalClinic.Specialties.CreateUpdateSpecialty",
+    Update: "DentalClinic.Specialties.CreateUpdateSpecialty",
+    Delete: "DentalClinic.Specialties.DeleteSpecialty",
+  },
   Appointments: { View: "", Create: "", Update: "", Delete: "", Approve: "", Reject: "" },
   Visits: { View: "", Create: "", Update: "", Delete: "" },
   Services: { View: "", Create: "", Update: "", Delete: "" },
