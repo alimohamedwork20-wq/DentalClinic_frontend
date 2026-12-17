@@ -1,24 +1,38 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import ar from "@/localization/ar.json";
-import en from "@/localization/en.json";
-import { AbpService } from "@/services/PlatformService";
+import { AuthService } from "@/services/AuthService";
 
-const dictionaries = { ar, en };
 const LocalizationContext = createContext(null);
-const STORAGE_KEY = "dental-clinic-language";
+const cultureNames = { ar: "ar", en: "en" };
+
+function extractTexts(localization) {
+  const resources = localization?.resources ?? {};
+  const texts = {};
+  Object.values(resources).forEach((resource) => Object.assign(texts, resource?.texts ?? {}));
+  return texts;
+}
 
 export function LocalizationProvider({ children }) {
   const [language, setLanguageState] = useState(() => {
     if (typeof window === "undefined") return "ar";
-    return localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "ar";
+    return localStorage.getItem("dental-clinic-language") === "en" ? "en" : "ar";
   });
   const [serverTexts, setServerTexts] = useState({});
+  const [grantedPolicies, setGrantedPolicies] = useState({});
+  const [configuration, setConfiguration] = useState(null);
 
   const setLanguage = useCallback((next) => {
     const value = next === "en" ? "en" : "ar";
     setLanguageState(value);
-    if (typeof window !== "undefined") localStorage.setItem(STORAGE_KEY, value);
+    if (typeof window !== "undefined") localStorage.setItem("dental-clinic-language", value);
   }, []);
+
+  const refreshConfiguration = useCallback(async () => {
+    const result = await AuthService.getApplicationConfiguration(true, cultureNames[language]);
+    setConfiguration(result ?? null);
+    setServerTexts(extractTexts(result?.localization));
+    setGrantedPolicies(result?.auth?.grantedPolicies ?? {});
+    return result;
+  }, [language]);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -26,24 +40,28 @@ export function LocalizationProvider({ children }) {
       document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     }
     let active = true;
-    AbpService.getLocalization(language === "ar" ? "ar" : "en", false)
+    AuthService.getApplicationConfiguration(true, cultureNames[language])
       .then((result) => {
         if (!active) return;
-        const resources = result?.resources ?? {};
-        const merged = {};
-        Object.values(resources).forEach((resource) => Object.assign(merged, resource?.texts ?? {}));
-        setServerTexts(merged);
+        setConfiguration(result ?? null);
+        setServerTexts(extractTexts(result?.localization));
+        setGrantedPolicies(result?.auth?.grantedPolicies ?? {});
       })
-      .catch(() => setServerTexts({}));
+      .catch(() => {
+        if (active) {
+          setServerTexts({});
+          setGrantedPolicies({});
+        }
+      });
     return () => { active = false; };
   }, [language]);
 
-  const localize = useCallback((key, fallback) => {
-    const local = dictionaries[language]?.[key];
-    return serverTexts[key] || local || fallback || key;
-  }, [language, serverTexts]);
+  const localize = useCallback((key, fallback) => serverTexts[key] || fallback || key, [serverTexts]);
+  const value = useMemo(() => ({
+    language, setLanguage, localize, direction: language === "ar" ? "rtl" : "ltr",
+    grantedPolicies, configuration, refreshConfiguration,
+  }), [language, setLanguage, localize, grantedPolicies, configuration, refreshConfiguration]);
 
-  const value = useMemo(() => ({ language, setLanguage, localize, direction: language === "ar" ? "rtl" : "ltr" }), [language, setLanguage, localize]);
   return <LocalizationContext.Provider value={value}>{children}</LocalizationContext.Provider>;
 }
 
