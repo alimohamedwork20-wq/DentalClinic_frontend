@@ -7,10 +7,10 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
 export default function CrudFormModal({ title, open, onOpenChange, fields, form, setForm, onSave }) {
-  const { localize } = useLocalization();
+  const { localize, direction } = useLocalization();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl" dir="rtl">
+      <DialogContent className="max-w-2xl" dir={direction}>
         <DialogHeader><DialogTitle>{localize(title)}</DialogTitle></DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2 max-h-[65vh] overflow-y-auto p-1">
           {fields.map((f) => (
