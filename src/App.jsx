@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
+import { toast } from "sonner";
+import { AuthService } from "@/services/AuthService";
 import { NavigationContext } from "@/context/NavigationContext";
 import LandingPage from "@/pages/Landing/LandingPage";
 import AuthPage from "@/pages/Auth/AuthPage";
@@ -67,6 +69,16 @@ export default function App() {
     if (!pages[page]) return;
     setLocation({ page, params });
     setMobileOpen(false);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await AuthService.logout();
+      toast.success("تم تسجيل الخروج بنجاح");
+      navigate("auth");
+    } catch (error) {
+      toast.error(error?.message || "تعذر تسجيل الخروج. حاول مرة أخرى.");
+    }
   };
 
   const ActivePage = pages[location.page];
@@ -138,7 +150,7 @@ export default function App() {
               <div className="mb-3 text-xs opacity-70">وضع تجريبي — بيانات وهمية</div>
               <button
                 type="button"
-                onClick={() => navigate("auth")}
+                onClick={handleLogout}
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-sidebar-accent"
               >
                 <LogOut className="h-4 w-4" />
