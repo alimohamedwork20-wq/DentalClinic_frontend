@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigation } from "@/context/NavigationContext";
 import { AuthService } from "@/services/AuthService";
+import { useLocalization } from "@/context/LocalizationContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +24,7 @@ function Field({ label, id, ...props }) {
 }
 
 export default function AuthPage() {
+  const { direction } = useLocalization();
   const { navigate } = useNavigation();
   const [mode, setMode] = useState("login");
   const [identifier, setIdentifier] = useState("");
@@ -152,7 +154,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div dir="rtl" className="flex min-h-screen items-center justify-center bg-[linear-gradient(135deg,#8bd2f4,#eaf4ff)] px-4 py-8">
+    <div dir={direction} className="flex min-h-screen items-center justify-center bg-[linear-gradient(135deg,#8bd2f4,#eaf4ff)] px-4 py-8">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl lg:min-h-[650px] lg:grid-cols-[0.9fr_1.1fr]">
         <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-600 to-sky-400 p-10 text-white lg:flex">
           <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full border border-white/20" />
