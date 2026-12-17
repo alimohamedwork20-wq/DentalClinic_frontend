@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useLocalization } from "@/context/LocalizationContext";
-import { PERMISSIONS, useAuthorization, PermissionGate } from "@/services/Authorization";
+import { PERMISSIONS, useAuthorization } from "@/services/Authorization";
 import { db, useTable } from "@/lib/mock-db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -137,7 +137,7 @@ export function CrudPage(p) {
   );
 }
 
-export function FieldInput({ f, value, onChange }) {
+export function FieldInput({ f, value, onChange }) {\n  const { localize } = useLocalization();
   if (f.type === "textarea") return <Textarea value={value ?? ""} onChange={(e) => onChange(e.target.value)} rows={3} />;
   if (f.type === "switch") return <div className="pt-1"><Switch checked={!!value} onCheckedChange={onChange} /></div>;
   if (f.type === "select")
