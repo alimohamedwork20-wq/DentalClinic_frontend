@@ -66,15 +66,17 @@ export default function AuthPage() {
     setSubmitting(true);
     try {
       const payload = {
-        fullName: register.fullName.trim(),
-        address: register.address.trim(),
-        gender: Number(register.gender),
-        dateOfBirth: new Date(register.dateOfBirth + "T00:00:00.000Z").toISOString(),
         userName: register.userName.trim(),
-        email: register.email.trim(),
-        phoneNumber: register.phoneNumber.trim(),
+        emailAddress: register.email.trim(),
         password: register.password,
-        confirmPassword: register.confirmPassword,
+        appName: "DentalClinic",
+        extraProperties: {
+          FullName: register.fullName.trim(),
+          PhoneNumber: register.phoneNumber.trim(),
+          Address: register.address.trim(),
+          Gender: Number(register.gender),
+          DateOfBirth: new Date(register.dateOfBirth + "T00:00:00.000Z").toISOString(),
+        },
       };
       await AuthService.register(payload);
       toast.success("تم إنشاء حسابك بنجاح. يمكنك تسجيل الدخول الآن.");
