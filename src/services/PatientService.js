@@ -1,5 +1,4 @@
 import { apiRequest, getPagedItems } from "./http";
-
 export const PatientService = {
   async getList(input = {}) {
     const result = await apiRequest("/api/app/patients", { query: {
@@ -8,8 +7,8 @@ export const PatientService = {
     }});
     return getPagedItems(result);
   },
-  getById: (id) => apiRequest(`/api/app/patients/${encodeURIComponent(id)}`),
-  create: (payload) => apiRequest("/api/app/patients", { method: "POST", body: payload }),
+  getById: id => apiRequest(`/api/app/patients/${encodeURIComponent(id)}`),
+  create: payload => apiRequest("/api/app/patients", { method: "POST", body: payload }),
   update: (id, payload) => apiRequest(`/api/app/patients/${encodeURIComponent(id)}`, { method: "PUT", body: payload }),
-  remove: (id) => apiRequest(`/api/app/patients/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  remove: id => apiRequest(`/api/app/patients/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
