@@ -137,7 +137,8 @@ export function CrudPage(p) {
   );
 }
 
-export function FieldInput({ f, value, onChange }) {\n  const { localize } = useLocalization();
+export function FieldInput({ f, value, onChange }) {
+  const { localize } = useLocalization();
   if (f.type === "textarea") return <Textarea value={value ?? ""} onChange={(e) => onChange(e.target.value)} rows={3} />;
   if (f.type === "switch") return <div className="pt-1"><Switch checked={!!value} onCheckedChange={onChange} /></div>;
   if (f.type === "select")
