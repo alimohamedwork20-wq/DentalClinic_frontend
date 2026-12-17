@@ -171,7 +171,12 @@ function pageResourceName(folderName) {
 async function translateBatch(entries, apiKey) {
   const response = await fetch(API_URL, {
     method: "POST",
-    headers: {\n      "Authorization": "Bearer " + apiKey,\n      "Content-Type": "application/json",\n      "HTTP-Referer": "https://github.com/alimohamedwork20-wq/Dental_Clinic",\n      "X-Title": "Dental Clinic Localization Generator"\n    },
+    headers: {
+      "Authorization": "Bearer " + apiKey,
+      "Content-Type": "application/json",
+      "HTTP-Referer": "https://github.com/alimohamedwork20-wq/Dental_Clinic",
+      "X-Title": "Dental Clinic Localization Generator"
+    },
     body: JSON.stringify({
       model: MODEL,
       temperature: 0.1,
