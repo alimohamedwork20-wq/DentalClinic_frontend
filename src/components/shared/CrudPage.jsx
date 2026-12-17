@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { toast } from "sonner";
+import { useLocalization } from "@/context/LocalizationContext";
+import { PERMISSIONS, useAuthorization, PermissionGate } from "@/services/Authorization";
 import { db, useTable } from "@/lib/mock-db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +16,10 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export function CrudPage(p) {
+  const { localize } = useLocalization();
+  const { can } = useAuthorization();
+  const group = p.permissionGroup || ({ patients: "Patients", doctors: "Doctors", appointments: "Appointments", visits: "Visits", services: "Services" }[p.table]);
+  const permission = group ? PERMISSIONS[group] : {};
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
@@ -62,15 +68,15 @@ export function CrudPage(p) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">{p.title}</h1>
-          {p.subtitle && <p className="mt-1 text-sm text-muted-foreground">{p.subtitle}</p>}
+          <h1 className="text-2xl font-bold">{localize(p.title)}</h1>
+          {p.subtitle && <p className="mt-1 text-sm text-muted-foreground">{localize(p.subtitle)}</p>}
         </div>
         <div className="flex gap-2">
           <div className="relative">
             <Search className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث..." className="w-56 pr-9 bg-card" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={localize("بحث...")} className="w-56 pr-9 bg-card" />
           </div>
-          {!p.readOnly && <Button onClick={openNew}><Plus className="h-4 w-4" />{p.addLabel ?? "إضافة"}</Button>}
+          {!p.readOnly && can(permission?.Create) && <Button onClick={openNew}><Plus className="h-4 w-4" />{localize(p.addLabel ?? "إضافة")}</Button>}
         </div>
       </div>
 
@@ -79,13 +85,13 @@ export function CrudPage(p) {
           <table className="w-full text-sm">
             <thead className="bg-secondary/60 text-secondary-foreground">
               <tr>
-                {p.columns.map((c) => <th key={c.label} className="px-4 py-3 text-right font-semibold">{c.label}</th>)}
-                <th className="px-4 py-3 text-right font-semibold w-32">إجراءات</th>
+                {p.columns.map((c) => <th key={c.label} className="px-4 py-3 text-right font-semibold">{localize(c.label)}</th>)}
+                <th className="px-4 py-3 text-right font-semibold w-32">{localize("إجراءات")}</th>
               </tr>
             </thead>
             <tbody>
-              {isLoading && <tr><td colSpan={99} className="p-8 text-center text-muted-foreground">جارِ التحميل...</td></tr>}
-              {!isLoading && rows.length === 0 && <tr><td colSpan={99} className="p-8 text-center text-muted-foreground">لا توجد بيانات بعد</td></tr>}
+              {isLoading && <tr><td colSpan={99} className="p-8 text-center text-muted-foreground">{localize("جارِ التحميل...")}</td></tr>}
+              {!isLoading && rows.length === 0 && <tr><td colSpan={99} className="p-8 text-center text-muted-foreground">{localize("لا توجد بيانات بعد")}</td></tr>}
               {rows.map((r) => (
                 <tr key={r.id} className="border-t hover:bg-muted/40">
                   {p.columns.map((c) => <td key={c.label} className="px-4 py-3">{c.render(r)}</td>)}
@@ -106,7 +112,7 @@ export function CrudPage(p) {
       </div>
 
       <FormModal
-        title={editing ? "تعديل" : p.addLabel ?? "إضافة"}
+        title={localize(editing ? "تعديل" : p.addLabel ?? "إضافة")}
         open={open}
         onOpenChange={setOpen}
         fields={p.fields}
@@ -118,12 +124,12 @@ export function CrudPage(p) {
       <AlertDialog open={!!del} onOpenChange={(o) => !o && setDel(null)}>
         <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
-            <AlertDialogTitle>تأكيد الحذف</AlertDialogTitle>
-            <AlertDialogDescription>هل أنت متأكد؟ لا يمكن التراجع عن هذه العملية.</AlertDialogDescription>
+            <AlertDialogTitle>{localize("تأكيد الحذف")}</AlertDialogTitle>
+            <AlertDialogDescription>{localize("هل أنت متأكد؟ لا يمكن التراجع عن هذه العملية.")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel>إلغاء</AlertDialogCancel>
-            <AlertDialogAction onClick={remove} className="bg-destructive text-destructive-foreground">حذف</AlertDialogAction>
+            <AlertDialogCancel>{localize("إلغاء")}</AlertDialogCancel>
+            <AlertDialogAction onClick={remove} className="bg-destructive text-destructive-foreground">{localize("حذف")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -137,7 +143,7 @@ export function FieldInput({ f, value, onChange }) {
   if (f.type === "select")
     return (
       <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-        <option value="">— اختر —</option>
+        <option value="">— {localize("اختر")} —</option>
         {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     );
