@@ -345,7 +345,7 @@ async function main() {
           translations.set(item.text, value);
         }
         const cacheObject = Object.fromEntries(translations);
-        await fs.writeFile(cachePath, JSON.stringify(cacheObject, null, 2) + "\\n", "utf8");
+        await fs.writeFile(cachePath, JSON.stringify(cacheObject, null, 2) + "\n", "utf8");
       }
       console.log("Translated " + Math.min(index + batchSize, uniqueTexts.length) + "/" + uniqueTexts.length +
         (pendingBatch.length ? "" : " (cached)"));
