@@ -42,6 +42,6 @@ export const TenantService = {
   update: (id, payload) => apiRequest(`/api/multi-tenancy/tenants/${encodeURIComponent(id)}`, { method: "PUT", body: payload }),
   remove: (id) => apiRequest(`/api/multi-tenancy/tenants/${encodeURIComponent(id)}`, { method: "DELETE" }),
   getDefaultConnectionString: (id) => apiRequest(`/api/multi-tenancy/tenants/${encodeURIComponent(id)}/default-connection-string`),
-  setDefaultConnectionString: (id, connectionString) => apiRequest(`/api/multi-tenancy/tenants/${encodeURIComponent(id)}/default-connection-string`, { method: "PUT", body: connectionString }),
+  setDefaultConnectionString: (id) => apiRequest(`/api/multi-tenancy/tenants/${encodeURIComponent(id)}/default-connection-string`, { method: "PUT" }),
   deleteDefaultConnectionString: (id) => apiRequest(`/api/multi-tenancy/tenants/${encodeURIComponent(id)}/default-connection-string`, { method: "DELETE" }),
 };
