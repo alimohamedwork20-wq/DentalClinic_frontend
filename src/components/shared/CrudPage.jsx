@@ -99,8 +99,8 @@ export function CrudPage(p) {
                     <div className="flex items-center gap-1">
                       {p.extraActions?.(r)}
                       {!p.readOnly && <>
-                        <Button size="icon" variant="ghost" onClick={() => openEdit(r)} aria-label="تعديل"><Pencil className="h-4 w-4" /></Button>
-                        <Button size="icon" variant="ghost" onClick={() => setDel(r)} aria-label="حذف" className="text-destructive"><Trash2 className="h-4 w-4" /></Button>
+                        {can(permission?.Update) && <Button size="icon" variant="ghost" onClick={() => openEdit(r)} aria-label={localize("تعديل")}><Pencil className="h-4 w-4" /></Button>}
+                        {can(permission?.Delete) && <Button size="icon" variant="ghost" onClick={() => setDel(r)} aria-label={localize("حذف")} className="text-destructive"><Trash2 className="h-4 w-4" /></Button>}
                       </>}
                     </div>
                   </td>
