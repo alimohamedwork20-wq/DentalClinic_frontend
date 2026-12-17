@@ -168,6 +168,22 @@ function pageResourceName(folderName) {
   return "Page" + words.map((word) => word[0].toUpperCase() + word.slice(1)).join("");
 }
 
+function parseJsonResponse(raw) {
+  const cleaned = String(raw || "")
+    .replace(/^\\uFEFF/, "")
+    .replace(/^\\s*```(?:json)?\\s*/i, "")
+    .replace(/\\s*```\\s*$/, "")
+    .trim();
+
+  try { return JSON.parse(cleaned); } catch {}
+  const first = cleaned.indexOf("{");
+  const last = cleaned.lastIndexOf("}");
+  if (first >= 0 && last > first) {
+    try { return JSON.parse(cleaned.slice(first, last + 1)); } catch {}
+  }
+  throw new Error("Could not parse model output as JSON.");
+}
+
 async function translateBatch(entries, apiKey) {
   const response = await fetch(API_URL, {
     method: "POST",
@@ -180,15 +196,17 @@ async function translateBatch(entries, apiKey) {
     body: JSON.stringify({
       model: MODEL,
       temperature: 0.1,
+      max_tokens: 6000,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: [
           "You translate user-interface strings for a dental clinic management application.",
-          "Return valid JSON only, with this exact shape: {\"translations\":[{\"id\":\"...\",\"ar\":\"...\",\"en\":\"...\"}]}.",
+          "Return exactly one valid JSON object and nothing else, with this shape: {\"translations\":[{\"id\":\"...\",\"ar\":\"...\",\"en\":\"...\"}]}.",
+          "The translations array must contain exactly one item for every input id.",
           "Translate naturally and concisely into Modern Standard Arabic and clear English.",
           "If a source is already Arabic or English, preserve it naturally in that language.",
           "Preserve placeholders such as {{0}}, {name}, %s, and numbers exactly; do not invent placeholders.",
-          "Do not add explanations, quotes, or extra keys."
+          "Do not use Markdown fences, explanations, comments, or trailing commas."
         ].join(" ") },
         { role: "user", content: JSON.stringify({ pageStrings: entries.map((entry) => ({ id: entry.id, source: entry.text })) }) }
       ]
@@ -199,19 +217,65 @@ async function translateBatch(entries, apiKey) {
     const details = await response.text();
     throw new Error("OpenRouter request failed (" + response.status + "): " + details.slice(0, 1200));
   }
+
   const payload = await response.json();
-  const content = payload.choices?.[0]?.message?.content;
-  if (!content) throw new Error("OpenRouter returned an empty response.");
+  const choice = payload.choices && payload.choices[0] ? payload.choices[0] : {};
+  const message = choice.message || {};
+  let responseContent = message.content || "";
+  if (Array.isArray(responseContent)) {
+    responseContent = responseContent.map((part) => part.text || "").join("");
+  }
+  if (typeof responseContent !== "string" || !responseContent.trim()) {
+    throw new Error(
+      "OpenRouter returned empty content. Model: " + (payload.model || MODEL) +
+      "; finish_reason: " + (choice.finish_reason || "unknown")
+    );
+  }
+
   let parsed;
-  try { parsed = JSON.parse(content); } catch { throw new Error("OpenRouter did not return valid JSON. Check the selected model and try again."); }
+  try {
+    parsed = parseJsonResponse(responseContent);
+  } catch {
+    throw new Error(
+      "OpenRouter returned malformed or truncated JSON. Model: " + (payload.model || MODEL) +
+      "; provider: " + (payload.provider || "unknown") +
+      "; finish_reason: " + (choice.finish_reason || "unknown") +
+      "; response preview: " + responseContent.slice(0, 500).replace(/\\s+/g, " ")
+    );
+  }
+
+  if (!Array.isArray(parsed.translations)) {
+    throw new Error("JSON response is missing the translations array. Model: " + (payload.model || MODEL));
+  }
 
   const result = new Map();
-  for (const item of parsed.translations ?? []) {
+  for (const item of parsed.translations) {
     if (item && typeof item.id === "string" && typeof item.ar === "string" && typeof item.en === "string") {
       result.set(item.id, { ar: normalize(item.ar), en: normalize(item.en) });
     }
   }
+
+  const missing = entries.filter((entry) => !result.has(entry.id));
+  if (missing.length) {
+    throw new Error("Model omitted " + missing.length + " translation(s). First missing id: " + missing[0].id);
+  }
   return result;
+}
+
+async function translateBatchResilient(entries, apiKey) {
+  try {
+    return await translateBatch(entries, apiKey);
+  } catch (error) {
+    if (entries.length <= 5) throw error;
+    const midpoint = Math.ceil(entries.length / 2);
+    console.warn(
+      "Batch of " + entries.length + " strings failed; retrying as " +
+      midpoint + " + " + (entries.length - midpoint) + ". Reason: " + error.message
+    );
+    const left = await translateBatchResilient(entries.slice(0, midpoint), apiKey);
+    const right = await translateBatchResilient(entries.slice(midpoint), apiKey);
+    return new Map([...left, ...right]);
+  }
 }
 
 async function main() {
@@ -258,7 +322,7 @@ async function main() {
     const batchSize = 35;
     for (let index = 0; index < uniqueTexts.length; index += batchSize) {
       const batch = uniqueTexts.slice(index, index + batchSize).map((text, offset) => ({ id: String(index + offset), text }));
-      const translated = await translateBatch(batch, apiKey);
+      const translated = await translateBatchResilient(batch, apiKey);
       for (const item of batch) {
         const value = translated.get(item.id);
         if (!value?.ar || !value?.en) throw new Error("Missing translation for: " + item.text);
