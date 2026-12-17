@@ -6,8 +6,6 @@ export const AbpService = {
     apiRequest("/api/abp/api-definition", { query: { IncludeTypes: includeTypes, IncludeDescriptions: includeDescriptions } }),
   getApplicationConfiguration: (includeLocalizationResources = true) =>
     apiRequest("/api/abp/application-configuration", { query: { IncludeLocalizationResources: includeLocalizationResources } }),
-  getLocalization: (cultureName, onlyDynamics = false) =>
-    apiRequest("/api/abp/application-localization", { query: { CultureName: cultureName, OnlyDynamics: onlyDynamics } }),
   findTenantByName: (name) => apiRequest(`/api/abp/multi-tenancy/tenants/by-name/${encodeURIComponent(name)}`),
   findTenantById: (id) => apiRequest(`/api/abp/multi-tenancy/tenants/by-id/${encodeURIComponent(id)}`),
   refreshDynamicClaims: () => apiRequest("/api/account/dynamic-claims/refresh", { method: "POST" }),
