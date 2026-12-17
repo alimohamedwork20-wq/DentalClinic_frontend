@@ -313,6 +313,19 @@ async function main() {
   console.log("Found " + pageData.length + " page folders and " + uniqueTexts.length + " unique UI strings.");
 
   const translations = new Map();
+  const cachePath = path.join(OUTPUT_ROOT, ".translation-cache.json");
+  if (!EXTRACT_ONLY) {
+    try {
+      const cached = JSON.parse(await fs.readFile(cachePath, "utf8"));
+      for (const [source, value] of Object.entries(cached)) {
+        if (value && typeof value.ar === "string" && typeof value.en === "string") {
+          translations.set(source, value);
+        }
+      }
+      if (translations.size) console.log("Reusing " + translations.size + " cached translations.");
+    } catch {}
+  }
+
   if (EXTRACT_ONLY) {
     for (const text of uniqueTexts) translations.set(text, { ar: text, en: text });
     console.warn("Extract-only mode: both cultures contain the source text; no translation was performed.");
@@ -320,15 +333,22 @@ async function main() {
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) throw new Error("OPENROUTER_API_KEY is missing. Create an API key at https://openrouter.ai/keys, set it before running, or use --extract-only to test extraction without translating.");
     const batchSize = 35;
+    await fs.mkdir(OUTPUT_ROOT, { recursive: true });
     for (let index = 0; index < uniqueTexts.length; index += batchSize) {
       const batch = uniqueTexts.slice(index, index + batchSize).map((text, offset) => ({ id: String(index + offset), text }));
-      const translated = await translateBatchResilient(batch, apiKey);
-      for (const item of batch) {
-        const value = translated.get(item.id);
-        if (!value?.ar || !value?.en) throw new Error("Missing translation for: " + item.text);
-        translations.set(item.text, value);
+      const pendingBatch = batch.filter((item) => !translations.has(item.text));
+      if (pendingBatch.length) {
+        const translated = await translateBatchResilient(pendingBatch, apiKey);
+        for (const item of pendingBatch) {
+          const value = translated.get(item.id);
+          if (!value || !value.ar || !value.en) throw new Error("Missing translation for: " + item.text);
+          translations.set(item.text, value);
+        }
+        const cacheObject = Object.fromEntries(translations);
+        await fs.writeFile(cachePath, JSON.stringify(cacheObject, null, 2) + "\\n", "utf8");
       }
-      console.log("Translated " + Math.min(index + batchSize, uniqueTexts.length) + "/" + uniqueTexts.length);
+      console.log("Translated " + Math.min(index + batchSize, uniqueTexts.length) + "/" + uniqueTexts.length +
+        (pendingBatch.length ? "" : " (cached)"));
     }
   }
 
