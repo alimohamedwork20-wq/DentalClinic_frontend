@@ -12,7 +12,9 @@ import { PERMISSIONS, useAuthorization } from "@/services/Authorization";
 type Grant = { name: string; displayName?: string; isGranted: boolean; isEditable?: boolean };
 type Group = { name: string; displayName?: string; permissions?: Grant[] };
 
-export default function PermissionsPage() {\n  const { localize } = useLocalization();\n  const { can } = useAuthorization();
+export default function PermissionsPage() {
+  const { localize } = useLocalization();
+  const { can } = useAuthorization();
   const [roles, setRoles] = useState<{ id: string; name: string }[]>([]);
   const [roleName, setRoleName] = useState("");
   const [groups, setGroups] = useState<Group[]>([]);
