@@ -11,7 +11,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "localization:generate": "node tools/localization-generator/generate.mjs",
+    "localization:extract": "node tools/localization-generator/generate.mjs --extract-only"
   },
   "overrides": {
     "rolldown": "1.2.1"
