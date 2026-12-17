@@ -13,7 +13,7 @@ import { PERMISSIONS, useAuthorization } from "@/services/Authorization";
 type Role = { id: string; name: string; isDefault: boolean; isStatic: boolean; isPublic: boolean; concurrencyStamp?: string };
 
 export default function RolesPage() {
-  const { localize } = useLocalization();
+  const { localize, direction } = useLocalization();
   const { can } = useAuthorization();
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,7 +52,7 @@ export default function RolesPage() {
     catch (error) { toast.error(error instanceof Error ? error.message : "تعذر حذف الدور"); }
   };
 
-  return <div className="space-y-6" dir="rtl">
+  return <div className="space-y-6" dir={direction}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h1 className="text-2xl font-bold">{localize("إدارة الأدوار")}</h1><p className="mt-1 text-sm text-muted-foreground">{localize("إدارة أدوار المستخدمين من ABP Identity.")}</p></div>
       <div className="flex gap-2"><Button variant="outline" onClick={() => void load()}><RefreshCw className="h-4 w-4" /> {localize("تحديث")}</Button>{can(PERMISSIONS.Roles.Create) && <Button onClick={startCreate}><Plus className="h-4 w-4" /> {localize("إضافة دور")}</Button>}</div>
