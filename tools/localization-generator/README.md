@@ -1,30 +1,36 @@
 # Page Localization Generator
 
-This tool scans each folder under `src/pages`, extracts UI strings from JSX/TS/JS, follows imports into shared application components and `src/lib/labels`, translates each unique string into Arabic and English, and writes ABP-compatible JSON files.
+This tool scans each folder under `src/pages`, extracts UI strings from JSX/TS/JS, follows imports into shared application components and `src/lib/labels`, translates each unique string into Arabic and English using OpenRouter, and writes ABP-compatible JSON files.
 
 ## Requirements
 
 - Node.js 20 or newer
-- Install frontend dependencies first: `npm install`
-- An OpenAI API key for automatic translation. ChatGPT subscriptions and API billing are separate.
+- Install the frontend dependencies first: `npm install`
+- An OpenRouter API key. The default model is `openrouter/free`, which routes requests to available free models. Free models are rate-limited and availability can vary.
+
+## Create an OpenRouter API key
+
+Create a key at https://openrouter.ai/keys.
 
 ## Run on Windows PowerShell
 
 From the frontend project root:
 
 ```powershell
-$env:OPENAI_API_KEY="YOUR_OPENAI_API_KEY"
+$env:OPENROUTER_API_KEY="YOUR_OPENROUTER_API_KEY"
 npm run localization:generate
 ```
 
-Optional model override:
+The default model is `openrouter/free`. To select another OpenRouter model, set `OPENROUTER_MODEL` before running:
 
 ```powershell
-$env:OPENAI_MODEL="gpt-4o-mini"
+$env:OPENROUTER_MODEL="openrouter/free"
 npm run localization:generate
 ```
 
-To test extraction without calling a translation API:
+OpenRouter free models currently have usage limits (commonly 50 requests per day for free variants without purchased credits), and providers can be temporarily unavailable. This generator sends 309 strings in batches of 35 in the current repository, so it normally needs about 9 requests. If OpenRouter returns a rate-limit or provider-capacity error, wait and run it again later.
+
+To test extraction without calling any translation API:
 
 ```powershell
 npm run localization:extract

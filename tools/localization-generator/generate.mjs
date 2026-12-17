@@ -8,8 +8,8 @@ const ROOT = process.cwd();
 const SRC_ROOT = path.join(ROOT, "src");
 const PAGES_ROOT = path.join(SRC_ROOT, "pages");
 const OUTPUT_ROOT = path.join(ROOT, "localization-output");
-const MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
-const API_URL = "https://api.openai.com/v1/chat/completions";
+const MODEL = process.env.OPENROUTER_MODEL || "openrouter/free";
+const API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const EXTRACT_ONLY = process.argv.includes("--extract-only");
 const EXTENSIONS = [".tsx", ".ts", ".jsx", ".js", ".mjs"];
 const UI_PROPS = new Set(["aria-label", "alt", "title", "placeholder", "label", "description", "emptylabel", "emptytext", "confirmtext", "canceltext", "tooltip"]);
@@ -171,7 +171,7 @@ function pageResourceName(folderName) {
 async function translateBatch(entries, apiKey) {
   const response = await fetch(API_URL, {
     method: "POST",
-    headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+    headers: {\n      "Authorization": "Bearer " + apiKey,\n      "Content-Type": "application/json",\n      "HTTP-Referer": "https://github.com/alimohamedwork20-wq/Dental_Clinic",\n      "X-Title": "Dental Clinic Localization Generator"\n    },
     body: JSON.stringify({
       model: MODEL,
       temperature: 0.1,
@@ -192,13 +192,13 @@ async function translateBatch(entries, apiKey) {
 
   if (!response.ok) {
     const details = await response.text();
-    throw new Error("Translation API failed (" + response.status + "): " + details.slice(0, 1200));
+    throw new Error("OpenRouter request failed (" + response.status + "): " + details.slice(0, 1200));
   }
   const payload = await response.json();
   const content = payload.choices?.[0]?.message?.content;
-  if (!content) throw new Error("The translation API returned an empty response.");
+  if (!content) throw new Error("OpenRouter returned an empty response.");
   let parsed;
-  try { parsed = JSON.parse(content); } catch { throw new Error("The translation API did not return valid JSON."); }
+  try { parsed = JSON.parse(content); } catch { throw new Error("OpenRouter did not return valid JSON. Check the selected model and try again."); }
 
   const result = new Map();
   for (const item of parsed.translations ?? []) {
@@ -248,8 +248,8 @@ async function main() {
     for (const text of uniqueTexts) translations.set(text, { ar: text, en: text });
     console.warn("Extract-only mode: both cultures contain the source text; no translation was performed.");
   } else {
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) throw new Error("OPENAI_API_KEY is missing. Set it before running, or use --extract-only to test extraction without translating.");
+    const apiKey = process.env.OPENROUTER_API_KEY;
+    if (!apiKey) throw new Error("OPENROUTER_API_KEY is missing. Create an API key at https://openrouter.ai/keys, set it before running, or use --extract-only to test extraction without translating.");
     const batchSize = 35;
     for (let index = 0; index < uniqueTexts.length; index += batchSize) {
       const batch = uniqueTexts.slice(index, index + batchSize).map((text, offset) => ({ id: String(index + offset), text }));
