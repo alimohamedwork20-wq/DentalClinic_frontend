@@ -13,7 +13,7 @@ type Grant = { name: string; displayName?: string; isGranted: boolean; isEditabl
 type Group = { name: string; displayName?: string; permissions?: Grant[] };
 
 export default function PermissionsPage() {
-  const { localize } = useLocalization();
+  const { localize, direction } = useLocalization();
   const { can } = useAuthorization();
   const [roles, setRoles] = useState<{ id: string; name: string }[]>([]);
   const [roleName, setRoleName] = useState("");
@@ -58,7 +58,7 @@ export default function PermissionsPage() {
     finally { setSaving(false); }
   };
 
-  return <div className="space-y-6" dir="rtl">
+  return <div className="space-y-6" dir={direction}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h1 className="text-2xl font-bold">{localize("إدارة الصلاحيات")}</h1><p className="mt-1 text-sm text-muted-foreground">{localize("اختار دورًا وحدد الصلاحيات الممنوحة له.")}</p></div>
       <div className="flex gap-2"><Button variant="outline" onClick={() => void loadPermissions()} disabled={!roleName || loading}><RefreshCw className="h-4 w-4" /> {localize("تحديث")}</Button><Button onClick={() => void save()} disabled={!roleName || loading || saving || !can(PERMISSIONS.Permissions.Manage)}><Save className="h-4 w-4" /> {localize(saving ? "جارٍ الحفظ..." : "حفظ الصلاحيات")}</Button></div>
