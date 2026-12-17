@@ -7,10 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useLocalization } from "@/context/LocalizationContext";
+import { PERMISSIONS, useAuthorization } from "@/services/Authorization";
 
 type Role = { id: string; name: string; isDefault: boolean; isStatic: boolean; isPublic: boolean; concurrencyStamp?: string };
 
-export default function RolesPage() {
+export default function RolesPage() {\n  const { localize } = useLocalization();\n  const { can } = useAuthorization();
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -50,24 +52,24 @@ export default function RolesPage() {
 
   return <div className="space-y-6" dir="rtl">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h1 className="text-2xl font-bold">إدارة الأدوار</h1><p className="mt-1 text-sm text-muted-foreground">إدارة أدوار المستخدمين من ABP Identity.</p></div>
-      <div className="flex gap-2"><Button variant="outline" onClick={() => void load()}><RefreshCw className="h-4 w-4" /> تحديث</Button><Button onClick={startCreate}><Plus className="h-4 w-4" /> إضافة دور</Button></div>
+      <div><h1 className="text-2xl font-bold">{localize("إدارة الأدوار")}</h1><p className="mt-1 text-sm text-muted-foreground">{localize("إدارة أدوار المستخدمين من ABP Identity.")}</p></div>
+      <div className="flex gap-2"><Button variant="outline" onClick={() => void load()}><RefreshCw className="h-4 w-4" /> {localize("تحديث")}</Button>{can(PERMISSIONS.Roles.Create) && <Button onClick={startCreate}><Plus className="h-4 w-4" /> {localize("إضافة دور")}</Button>}</div>
     </div>
     <div className="overflow-hidden rounded-2xl border bg-card">
-      <div className="grid grid-cols-[1fr_auto_auto] gap-4 bg-secondary/60 px-5 py-3 text-sm font-semibold"><span>اسم الدور</span><span>النوع</span><span>إجراءات</span></div>
-      {loading ? <p className="p-8 text-center text-muted-foreground">جارٍ تحميل الأدوار...</p> : roles.length === 0 ? <p className="p-8 text-center text-muted-foreground">لا توجد أدوار.</p> : roles.map(role => <div key={role.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-t px-5 py-4 text-sm">
-        <div><div className="font-semibold">{role.name}</div>{role.isDefault && <span className="text-xs text-primary">الدور الافتراضي</span>}</div>
-        <span className="text-muted-foreground">{role.isStatic ? "ثابت" : role.isPublic ? "عام" : "مخصص"}</span>
-        <div className="flex gap-1"><Button size="icon" variant="ghost" onClick={() => startEdit(role)} aria-label="تعديل"><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="ghost" disabled={role.isStatic} onClick={() => void remove(role)} aria-label="حذف"><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
+      <div className="grid grid-cols-[1fr_auto_auto] gap-4 bg-secondary/60 px-5 py-3 text-sm font-semibold"><span>{localize("اسم الدور")}</span><span>{localize("النوع")}</span><span>{localize("إجراءات")}</span></div>
+      {loading ? <p className="p-8 text-center text-muted-foreground">{localize("جارٍ تحميل الأدوار...")}</p> : roles.length === 0 ? <p className="p-8 text-center text-muted-foreground">{localize("لا توجد أدوار.")}</p> : roles.map(role => <div key={role.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-t px-5 py-4 text-sm">
+        <div><div className="font-semibold">{role.name}</div>{role.isDefault && <span className="text-xs text-primary">{localize("الدور الافتراضي")}</span>}</div>
+        <span className="text-muted-foreground">{localize(role.isStatic ? "ثابت" : role.isPublic ? "عام" : "مخصص")}</span>
+        <div className="flex gap-1">{can(PERMISSIONS.Roles.Update) && <Button size="icon" variant="ghost" onClick={() => startEdit(role)} aria-label={localize("تعديل")}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="ghost" disabled={role.isStatic} onClick={() => void remove(role)} aria-label="حذف"><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
       </div>)}
     </div>
     <Dialog open={open} onOpenChange={setOpen}><DialogContent dir="rtl">
-      <DialogHeader><DialogTitle>{editing ? "تعديل الدور" : "إضافة دور جديد"}</DialogTitle></DialogHeader>
-      <div className="space-y-4"><div className="space-y-2"><Label>اسم الدور</Label><Input value={name} onChange={e => setName(e.target.value)} placeholder="مثال: Doctor" /></div>
-        <label className="flex items-center gap-2 text-sm"><Checkbox checked={isDefault} onCheckedChange={v => setIsDefault(v === true)} /> الدور الافتراضي للمستخدمين الجدد</label>
-        <label className="flex items-center gap-2 text-sm"><Checkbox checked={isPublic} onCheckedChange={v => setIsPublic(v === true)} /> دور عام</label>
+      <DialogHeader><DialogTitle>{localize(editing ? "تعديل الدور" : "إضافة دور جديد")}</DialogTitle></DialogHeader>
+      <div className="space-y-4"><div className="space-y-2"><Label>{localize("اسم الدور")}</Label><Input value={name} onChange={e => setName(e.target.value)} placeholder={localize("مثال: Doctor")} /></div>
+        <label className="flex items-center gap-2 text-sm"><Checkbox checked={isDefault} onCheckedChange={v => setIsDefault(v === true)} /> {localize("الدور الافتراضي للمستخدمين الجدد")}</label>
+        <label className="flex items-center gap-2 text-sm"><Checkbox checked={isPublic} onCheckedChange={v => setIsPublic(v === true)} /> {localize("دور عام")}</label>
       </div>
-      <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>إلغاء</Button><Button onClick={() => void save()}>حفظ</Button></DialogFooter>
+      <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>{localize("إلغاء")}</Button><Button onClick={() => void save()} disabled={editing ? !can(PERMISSIONS.Roles.Update) : !can(PERMISSIONS.Roles.Create)}>{localize("حفظ")}</Button></DialogFooter>
     </DialogContent></Dialog>
   </div>;
 }
