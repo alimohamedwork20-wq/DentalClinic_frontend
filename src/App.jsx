@@ -63,18 +63,12 @@ function LocalizedLabel({ value }) {
 function AppContent() {
   const [location, setLocation] = useState({ page: "landing", params: {} });
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [grantedPolicies, setGrantedPolicies] = useState({});
+  const { grantedPolicies, refreshConfiguration } = useLocalization();
 
   useEffect(() => {
     if (["landing", "auth"].includes(location.page)) return;
-    let active = true;
-    AuthService.getApplicationConfiguration(true)
-      .then((configuration) => {
-        if (active) setGrantedPolicies(configuration?.auth?.grantedPolicies ?? {});
-      })
-      .catch(() => { if (active) setGrantedPolicies({}); });
-    return () => { active = false; };
-  }, [location.page]);
+    refreshConfiguration().catch(() => {});
+  }, [location.page, refreshConfiguration]);
 
   const navigate = (page, params = {}) => {
     if (!pages[page]) return;
@@ -85,7 +79,6 @@ function AppContent() {
   const handleLogout = async () => {
     try {
       await AuthService.logout();
-      setGrantedPolicies({});
       toast.success("تم تسجيل الخروج بنجاح");
       navigate("auth");
     } catch (error) {
