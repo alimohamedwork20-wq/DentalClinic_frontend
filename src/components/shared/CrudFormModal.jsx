@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
-export default function CrudFormModal({ title, open, onOpenChange, fields, form, setForm, onSave }) {\n  const { localize } = useLocalization();
+export default function CrudFormModal({ title, open, onOpenChange, fields, form, setForm, onSave }) {
+  const { localize } = useLocalization();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl" dir="rtl">
@@ -28,7 +29,8 @@ export default function CrudFormModal({ title, open, onOpenChange, fields, form,
   );
 }
 
-function FormField({ f, value, onChange }) {\n  const { localize } = useLocalization();
+function FormField({ f, value, onChange }) {
+  const { localize } = useLocalization();
   if (f.type === "textarea") return <Textarea value={value ?? ""} onChange={(e) => onChange(e.target.value)} rows={3} />;
   if (f.type === "switch") return <div className="pt-1"><Switch checked={!!value} onCheckedChange={onChange} /></div>;
   if (f.type === "select") {
