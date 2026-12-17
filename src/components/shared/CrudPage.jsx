@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export function CrudPage(p) {
-  const { localize } = useLocalization();
+  const { localize, direction } = useLocalization();
   const { can } = useAuthorization();
   const group = p.permissionGroup || ({ patients: "Patients", doctors: "Doctors", appointments: "Appointments", visits: "Visits", services: "Services" }[p.table]);
   const permission = group ? PERMISSIONS[group] : {};
@@ -65,7 +65,7 @@ export function CrudPage(p) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" dir={direction}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">{localize(p.title)}</h1>
