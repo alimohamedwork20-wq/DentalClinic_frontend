@@ -8,4 +8,7 @@ export const SpecialtyService = {
     return getPagedItems(result);
   },
   getById: id => apiRequest(`/api/app/specialty/${encodeURIComponent(id)}`),
+  create: payload => apiRequest("/api/app/specialty", { method: "POST", body: payload }),
+  update: (id, payload) => apiRequest(`/api/app/specialty/${encodeURIComponent(id)}`, { method: "PUT", body: payload }),
+  remove: id => apiRequest(`/api/app/specialty/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
