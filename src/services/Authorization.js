@@ -2,9 +2,9 @@ import { createContext, useContext } from "react";
 
 // Policy names must match the backend ABP permission definitions.
 export const PERMISSIONS = Object.freeze({
-  Patients: { View: "DentalClinic.Patients.ListPatients", Get: "DentalClinic.Patients.GetPatient", Create: "DentalClinic.Patients.CreateUpdatePatient", Update: "DentalClinic.Patients.CreateUpdatePatient", Delete: "DentalClinic.Patients.DeletePatient" },
-  Doctors: { View: "DentalClinic.Doctors.ListDoctors", Get: "DentalClinic.Doctors.GetDoctor", Create: "DentalClinic.Doctors.CreateUpdateDoctor", Update: "DentalClinic.Doctors.CreateUpdateDoctor", Delete: "DentalClinic.Doctors.DeleteDoctor" },
-  Specialties: { View: "DentalClinic.Specialties.ListSpecialties", Get: "DentalClinic.Specialties.GetSpecialty", Create: "DentalClinic.Specialties.CreateUpdateSpecialty", Update: "DentalClinic.Specialties.CreateUpdateSpecialty", Delete: "DentalClinic.Specialties.DeleteSpecialty" },
+  Patients: { View: "DentalClinic.Patients.List", Get: "DentalClinic.Patients.Get", Create: "DentalClinic.Patients.CreateUpdate", Update: "DentalClinic.Patients.CreateUpdate", Delete: "DentalClinic.Patients.Delete" },
+  Doctors: { View: "DentalClinic.Doctors.List", Get: "DentalClinic.Doctors.Get", Create: "DentalClinic.Doctors.CreateUpdate", Update: "DentalClinic.Doctors.CreateUpdate", Delete: "DentalClinic.Doctors.Delete" },
+  Specialties: { View: "DentalClinic.Specialties.List", Get: "DentalClinic.Specialties.Get", Create: "DentalClinic.Specialties.CreateUpdate", Update: "DentalClinic.Specialties.CreateUpdate", Delete: "DentalClinic.Specialties.Delete" },
 });
 
 export function hasPermission(grantedPolicies, permissionName) {
