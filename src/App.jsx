@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard, Users, CalendarDays, Stethoscope, ClipboardList, BadgeDollarSign,
   LogOut, Sparkles, Menu, X, ShieldCheck, KeyRound, Languages,
@@ -63,7 +63,17 @@ function LocalizedLabel({ value }) {
 function AppContent() {
   const [location, setLocation] = useState({ page: "landing", params: {} });
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { grantedPolicies, refreshConfiguration } = useLocalization();
+  const { grantedPolicies, configuration, refreshConfiguration } = useLocalization();
+  const initialSessionChecked = useRef(false);
+
+  useEffect(() => {
+    if (configuration === null || initialSessionChecked.current) return;
+    initialSessionChecked.current = true;
+
+    if (configuration?.currentUser?.isAuthenticated) {
+      setLocation({ page: "dashboard", params: {} });
+    }
+  }, [configuration]);
 
   useEffect(() => {
     if (["landing", "auth"].includes(location.page)) return;
