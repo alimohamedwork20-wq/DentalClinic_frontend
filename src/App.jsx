@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { AuthService } from "@/services/AuthService";
 import { NavigationContext } from "@/context/NavigationContext";
 import { LocalizationProvider, useLocalization } from "@/context/LocalizationContext";
-import { AuthorizationProvider, usePermissions, PERMISSIONS } from "@/services/Authorization";
+import { AuthorizationProvider, hasPermission, PERMISSIONS } from "@/services/Authorization";
 import LandingPage from "@/pages/Landing/LandingPage";
 import AuthPage from "@/pages/Auth/AuthPage";
 import DashboardPage from "@/pages/Dashboard/DashboardPage";
@@ -64,7 +64,7 @@ function AppContent() {
   const [location, setLocation] = useState({ page: "landing", params: {} });
   const [mobileOpen, setMobileOpen] = useState(false);
   const { grantedPolicies, refreshConfiguration } = useLocalization();
-  const { isGranted } = usePermissions();
+  const isGranted = (permissionName) => hasPermission(grantedPolicies, permissionName);
 
   useEffect(() => {
     if (["landing", "auth"].includes(location.page)) return;
