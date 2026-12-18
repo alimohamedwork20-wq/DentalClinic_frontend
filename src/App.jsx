@@ -106,10 +106,13 @@ function AppContent() {
     .filter((item) => item.public || item.id === "dashboard" || isGranted(item.requiredPolicy));
   const pagePolicies = {
     patients: PERMISSIONS.Patients.View,
+    patientFile: PERMISSIONS.Patients.View,
     doctors: PERMISSIONS.Doctors.View,
   };
+  const publicPages = new Set(["dashboard", "patientPortal", "doctorPortal"]);
   const requiredPagePolicy = pagePolicies[location.page];
-  const isPageAllowed = !requiredPagePolicy || isGranted(requiredPagePolicy);
+  const isPageAllowed = publicPages.has(location.page) ||
+    (Boolean(requiredPagePolicy) && isGranted(requiredPagePolicy));
 
   return (
     <AuthorizationProvider value={{ grantedPolicies }}>
