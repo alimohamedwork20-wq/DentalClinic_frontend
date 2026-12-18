@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { AuthService } from "@/services/AuthService";
 import { NavigationContext } from "@/context/NavigationContext";
 import { LocalizationProvider, useLocalization } from "@/context/LocalizationContext";
-import { AuthorizationProvider, PermissionGate, PERMISSIONS } from "@/services/Authorization";
+import { AuthorizationProvider, usePermissions, PERMISSIONS } from "@/services/Authorization";
 import LandingPage from "@/pages/Landing/LandingPage";
 import AuthPage from "@/pages/Auth/AuthPage";
 import DashboardPage from "@/pages/Dashboard/DashboardPage";
@@ -33,15 +33,15 @@ const pages = {
 
 const navigationItems = [
   { id: "dashboard", label: "الرئيسية", icon: LayoutDashboard },
-  { id: "appointments", label: "المواعيد والحجوزات", icon: CalendarDays, permission: PERMISSIONS.Appointments.View },
-  { id: "patients", label: "سجلات المرضى", icon: Users, permission: PERMISSIONS.Patients.View },
-  { id: "visits", label: "سجل الزيارات", icon: ClipboardList, permission: PERMISSIONS.Visits.View },
-  { id: "services", label: "الخدمات والأسعار", icon: BadgeDollarSign, permission: PERMISSIONS.Services.View },
-  { id: "doctors", label: "الأطباء", icon: Stethoscope, permission: PERMISSIONS.Doctors.View },
+  { id: "appointments", label: "المواعيد والحجوزات", icon: CalendarDays, requiredPolicy: null },
+  { id: "patients", label: "سجلات المرضى", icon: Users, requiredPolicy: PERMISSIONS.Patients.View },
+  { id: "visits", label: "سجل الزيارات", icon: ClipboardList, requiredPolicy: null },
+  { id: "services", label: "الخدمات والأسعار", icon: BadgeDollarSign, requiredPolicy: null },
+  { id: "doctors", label: "الأطباء", icon: Stethoscope, requiredPolicy: PERMISSIONS.Doctors.View },
   { id: "patientPortal", label: "بوابة المريض", icon: Users },
   { id: "doctorPortal", label: "بوابة الطبيب", icon: Stethoscope },
-  { id: "roles", label: "إدارة الأدوار", icon: ShieldCheck, permission: PERMISSIONS.Roles.View },
-  { id: "permissions", label: "إدارة الصلاحيات", icon: KeyRound, permission: PERMISSIONS.Permissions.View },
+  { id: "roles", label: "إدارة الأدوار", icon: ShieldCheck, requiredPolicy: null },
+  { id: "permissions", label: "إدارة الصلاحيات", icon: KeyRound, requiredPolicy: null },
 ];
 
 function LanguageButton() {
@@ -64,6 +64,7 @@ function AppContent() {
   const [location, setLocation] = useState({ page: "landing", params: {} });
   const [mobileOpen, setMobileOpen] = useState(false);
   const { grantedPolicies, refreshConfiguration } = useLocalization();
+  const { isGranted } = usePermissions();
 
   useEffect(() => {
     if (["landing", "auth"].includes(location.page)) return;
@@ -89,9 +90,14 @@ function AppContent() {
   const ActivePage = pages[location.page];
   const isPanel = !["landing", "auth"].includes(location.page);
   const isPatientPortal = location.page === "patientPortal";
-  const visibleNavigationItems = isPatientPortal
-    ? [{ id: "patientPortal", label: "بوابة المريض", icon: Users }]
-    : navigationItems;
+  const visibleNavigationItems = (isPatientPortal
+    ? [{ id: "patientPortal", label: "بوابة المريض", icon: Users, public: true }]
+    : navigationItems.filter((item) => item.id === "dashboard" || item.requiredPolicy))
+    .filter((item) => item.public || item.id === "dashboard" || isGranted(item.requiredPolicy));
+  const pagePolicies = { patients: PERMISSIONS.Patients.View, patientFile: PERMISSIONS.Patients.View, doctors: PERMISSIONS.Doctors.View };
+  const publicPages = new Set(["dashboard", "patientPortal", "doctorPortal"]);
+  const requiredPagePolicy = pagePolicies[location.page];
+  const isPageAllowed = publicPages.has(location.page) || (Boolean(requiredPagePolicy) && isGranted(requiredPagePolicy));
 
   return (
     <AuthorizationProvider value={{ grantedPolicies }}>
@@ -114,7 +120,7 @@ function AppContent() {
               </div>
               <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
                 {visibleNavigationItems.map((item) => (
-                  <PermissionGate key={item.id} permission={item.permission}>
+
                     <button type="button" onClick={() => navigate(item.id)}
                       className={cn(
                         "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right text-sm transition-colors hover:bg-sidebar-accent",
@@ -123,7 +129,6 @@ function AppContent() {
                       )}>
                       <item.icon className="h-5 w-5" /><LocalizedLabel value={item.label} />
                     </button>
-                  </PermissionGate>
                 ))}
               </nav>
               <div className="border-t border-sidebar-border p-4">
@@ -142,7 +147,7 @@ function AppContent() {
                 </div>
                 <LanguageButton />
               </header>
-              <main className="flex-1 p-4 md:p-8"><ActivePage id={location.params?.id} /></main>
+              <main className="flex-1 p-4 md:p-8">{isPageAllowed ? <ActivePage id={location.params?.id} /> : <div role="alert" className="rounded-xl border p-8 text-center text-muted-foreground">ليس لديك صلاحية الوصول إلى هذه الصفحة.</div>}</main>
             </div>
           </div>
         )}
