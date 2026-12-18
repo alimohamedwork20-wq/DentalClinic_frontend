@@ -17,6 +17,7 @@ import AppointmentsPage from "@/pages/Appointments/AppointmentsPage";
 import PatientsPage from "@/pages/Patients/PatientsPage";
 import PatientFilePage from "@/pages/Patients/PatientFilePage";
 import DoctorsPage from "@/pages/Doctors/DoctorsPage";
+import SpecialtiesPage from "@/pages/Specialties/SpecialtiesPage";
 import ServicesPage from "@/pages/Services/ServicesPage";
 import VisitsPage from "@/pages/Visits/VisitsPage";
 import PatientPortalPage from "@/pages/PatientPortal/PatientPortalPage";
@@ -26,7 +27,7 @@ import PermissionsPage from "@/pages/Permissions/PermissionsPage";
 
 const pages = {
   landing: LandingPage, auth: AuthPage, dashboard: DashboardPage, appointments: AppointmentsPage,
-  patients: PatientsPage, patientFile: PatientFilePage, doctors: DoctorsPage, services: ServicesPage,
+  patients: PatientsPage, patientFile: PatientFilePage, doctors: DoctorsPage, specialties: SpecialtiesPage, services: ServicesPage,
   visits: VisitsPage, patientPortal: PatientPortalPage, doctorPortal: DoctorPortalPage,
   roles: RolesPage, permissions: PermissionsPage,
 };
@@ -38,6 +39,7 @@ const navigationItems = [
   { id: "visits", label: "سجل الزيارات", icon: ClipboardList, requiredPolicy: null },
   { id: "services", label: "الخدمات والأسعار", icon: BadgeDollarSign, requiredPolicy: null },
   { id: "doctors", label: "الأطباء", icon: Stethoscope, requiredPolicy: PERMISSIONS.Doctors.View },
+  { id: "specialties", label: "التخصصات", icon: ClipboardList, requiredPolicy: PERMISSIONS.Specialties.View },
   { id: "patientPortal", label: "بوابة المريض", icon: Users },
   { id: "doctorPortal", label: "بوابة الطبيب", icon: Stethoscope },
   { id: "roles", label: "إدارة الأدوار", icon: ShieldCheck, requiredPolicy: null },
@@ -106,7 +108,7 @@ function AppContent() {
     ? [{ id: "patientPortal", label: "بوابة المريض", icon: Users, public: true }]
     : navigationItems.filter((item) => item.id === "dashboard" || item.requiredPolicy))
     .filter((item) => item.public || item.id === "dashboard" || isGranted(item.requiredPolicy));
-  const pagePolicies = { patients: PERMISSIONS.Patients.View, patientFile: PERMISSIONS.Patients.View, doctors: PERMISSIONS.Doctors.View };
+  const pagePolicies = { patients: PERMISSIONS.Patients.View, patientFile: PERMISSIONS.Patients.View, doctors: PERMISSIONS.Doctors.View, specialties: PERMISSIONS.Specialties.View };
   const publicPages = new Set(["dashboard", "patientPortal", "doctorPortal"]);
   const requiredPagePolicy = pagePolicies[location.page];
   const isPageAllowed = publicPages.has(location.page) || (Boolean(requiredPagePolicy) && isGranted(requiredPagePolicy));
