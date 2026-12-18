@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-// These names match the ABP permission constants in the backend.
+// Policy names must match the backend's ABP permission definitions.
 export const PERMISSIONS = Object.freeze({
   Patients: {
     View: "DentalClinic.Patients.List",
@@ -23,32 +23,30 @@ export const PERMISSIONS = Object.freeze({
     Update: "DentalClinic.Specialties.CreateUpdate",
     Delete: "DentalClinic.Specialties.Delete",
   },
-  Appointments: { View: "", Create: "", Update: "", Delete: "", Approve: "", Reject: "" },
-  Visits: { View: "", Create: "", Update: "", Delete: "" },
-  Services: { View: "", Create: "", Update: "", Delete: "" },
-  Roles: { View: "", Create: "", Update: "", Delete: "" },
-  Permissions: { View: "", Manage: "" },
-  Users: { View: "", Create: "", Update: "", Delete: "" },
-  Tenants: { View: "", Create: "", Update: "", Delete: "" },
 });
 
 export function hasPermission(grantedPolicies, permissionName) {
-  if (!permissionName) return true;
-  return Boolean(grantedPolicies?.[permissionName]);
+  if (typeof permissionName !== "string" || !permissionName.trim()) return false;
+  return grantedPolicies?.[permissionName] === true;
 }
 
 const AuthorizationContext = createContext({ grantedPolicies: {} });
 export const AuthorizationProvider = AuthorizationContext.Provider;
 
-export function useAuthorization() {
+export function usePermissions() {
   const { grantedPolicies } = useContext(AuthorizationContext);
+  const isGranted = (name) => hasPermission(grantedPolicies, name);
+  const isAnyGranted = (names = []) => names.some(isGranted);
+  const isAllGranted = (names = []) => names.length > 0 && names.every(isGranted);
   return {
-    can: (permissionName) => hasPermission(grantedPolicies, permissionName),
-    canAny: (names = []) => names.some((name) => hasPermission(grantedPolicies, name)),
+    isGranted, isAnyGranted, isAllGranted,
+    can: isGranted, canAny: isAnyGranted,
   };
 }
 
-export function PermissionGate({ permission, children, fallback = null }) {
-  const { can } = useAuthorization();
-  return can(permission) ? children : fallback;
+export const useAuthorization = usePermissions;
+
+export function PermissionGate({ permission, requiredPolicy = permission, children, fallback = null }) {
+  const { isGranted } = usePermissions();
+  return isGranted(requiredPolicy) ? children : fallback;
 }

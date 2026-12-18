@@ -18,8 +18,8 @@ import {
 export function CrudPage(p) {
   const { localize, direction } = useLocalization();
   const { can } = useAuthorization();
-  const group = p.permissionGroup || ({ patients: "Patients", doctors: "Doctors", appointments: "Appointments", visits: "Visits", services: "Services" }[p.table]);
-  const permission = group ? PERMISSIONS[group] : {};
+  const group = p.permissionGroup || ({ patients: "Patients", doctors: "Doctors" }[p.table]);
+  const permission = group ? PERMISSIONS[group] : null;
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
@@ -29,6 +29,10 @@ export function CrudPage(p) {
   const data = p.sort ? [...all].sort(p.sort) : all;
   const isLoading = false;
   const FormModal = editing ? (p.EditModal ?? CrudFormModal) : (p.CreateModal ?? CrudFormModal);
+
+  const canCreate = Boolean(permission?.Create) && can(permission.Create);
+  const canUpdate = Boolean(permission?.Update) && can(permission.Update);
+  const canDelete = Boolean(permission?.Delete) && can(permission.Delete);
 
   const rows = q
     ? data.filter((r) => (p.searchKeys ?? ["name"]).some((k) => String(r[k] ?? "").includes(q)))
@@ -76,7 +80,7 @@ export function CrudPage(p) {
             <Search className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={localize("بحث...")} className="w-56 pr-9 bg-card" />
           </div>
-          {!p.readOnly && can(permission?.Create) && <Button onClick={openNew}><Plus className="h-4 w-4" />{localize(p.addLabel ?? "إضافة")}</Button>}
+          {!p.readOnly && canCreate && <Button onClick={openNew}><Plus className="h-4 w-4" />{localize(p.addLabel ?? "إضافة")}</Button>}
         </div>
       </div>
 
@@ -99,8 +103,8 @@ export function CrudPage(p) {
                     <div className="flex items-center gap-1">
                       {p.extraActions?.(r)}
                       {!p.readOnly && <>
-                        {can(permission?.Update) && <Button size="icon" variant="ghost" onClick={() => openEdit(r)} aria-label={localize("تعديل")}><Pencil className="h-4 w-4" /></Button>}
-                        {can(permission?.Delete) && <Button size="icon" variant="ghost" onClick={() => setDel(r)} aria-label={localize("حذف")} className="text-destructive"><Trash2 className="h-4 w-4" /></Button>}
+                        {canUpdate && <Button size="icon" variant="ghost" onClick={() => openEdit(r)} aria-label={localize("تعديل")}><Pencil className="h-4 w-4" /></Button>}
+                        {canDelete && <Button size="icon" variant="ghost" onClick={() => setDel(r)} aria-label={localize("حذف")} className="text-destructive"><Trash2 className="h-4 w-4" /></Button>}
                       </>}
                     </div>
                   </td>
