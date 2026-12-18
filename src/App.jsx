@@ -61,9 +61,21 @@ function LocalizedLabel({ value }) {
 }
 
 function AppContent() {
-  const [location, setLocation] = useState({ page: "landing", params: {} });
+  const [location, setLocation] = useState(() => {
+    if (typeof window === "undefined") return { page: "landing", params: {} };
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("dental-clinic-location") || "null");
+      return saved && pages[saved.page] ? { page: saved.page, params: saved.params || {} } : { page: "landing", params: {} };
+    } catch {
+      return { page: "landing", params: {} };
+    }
+  });
   const [mobileOpen, setMobileOpen] = useState(false);
   const { grantedPolicies, refreshConfiguration } = useLocalization();
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    sessionStorage.setItem("dental-clinic-location", JSON.stringify(location));
+  }, [location]);
   const isGranted = (permissionName) => hasPermission(grantedPolicies, permissionName);
 
   useEffect(() => {
