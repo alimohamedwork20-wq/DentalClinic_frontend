@@ -12,4 +12,5 @@ export const DoctorService = {
   create: payload => apiRequest("/api/app/doctor", { method: "POST", body: payload }),
   update: (id, payload) => apiRequest(`/api/app/doctor/${encodeURIComponent(id)}`, { method: "PUT", body: payload }),
   remove: id => apiRequest(`/api/app/doctor/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  generateResetToken: userId => apiRequest(`/api/app/doctor/generate-reset-token/${encodeURIComponent(userId)}`, { method: "POST" }),
 };

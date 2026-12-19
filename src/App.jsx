@@ -24,12 +24,13 @@ import PatientPortalPage from "@/pages/PatientPortal/PatientPortalPage";
 import DoctorPortalPage from "@/pages/DoctorPortal/DoctorPortalPage";
 import RolesPage from "@/pages/Roles/RolesPage";
 import PermissionsPage from "@/pages/Permissions/PermissionsPage";
+import SetPasswordPage from "@/pages/Doctors/SetPasswordPage";
 
 const pages = {
   landing: LandingPage, auth: AuthPage, dashboard: DashboardPage, appointments: AppointmentsPage,
   patients: PatientsPage, patientFile: PatientFilePage, doctors: DoctorsPage, specialties: SpecialtiesPage, services: ServicesPage,
   visits: VisitsPage, patientPortal: PatientPortalPage, doctorPortal: DoctorPortalPage,
-  roles: RolesPage, permissions: PermissionsPage,
+  roles: RolesPage, permissions: PermissionsPage, setPassword: SetPasswordPage,
 };
 
 const navigationItems = [
@@ -63,15 +64,24 @@ function LocalizedLabel({ value }) {
 }
 
 function AppContent() {
-  const [location, setLocation] = useState(() => {
+  const readLocation = () => {
     if (typeof window === "undefined") return { page: "landing", params: {} };
+    const match = window.location.pathname.match(/^\\/set-password\\/([^/]+)\\/([^/]+)\\/?$/);
+    if (match) {
+      try {
+        return { page: "setPassword", params: { resetToken: decodeURIComponent(match[1]), userId: decodeURIComponent(match[2]) } };
+      } catch {
+        return { page: "setPassword", params: { invalid: true } };
+      }
+    }
     try {
       const saved = JSON.parse(sessionStorage.getItem("dental-clinic-location") || "null");
-      return saved && pages[saved.page] ? { page: saved.page, params: saved.params || {} } : { page: "landing", params: {} };
+      return saved && pages[saved.page] && saved.page !== "setPassword" ? { page: saved.page, params: saved.params || {} } : { page: "landing", params: {} };
     } catch {
       return { page: "landing", params: {} };
     }
-  });
+  };
+  const [location, setLocation] = useState(readLocation);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { grantedPolicies, refreshConfiguration } = useLocalization();
   useEffect(() => {
@@ -102,7 +112,7 @@ function AppContent() {
   };
 
   const ActivePage = pages[location.page];
-  const isPanel = !["landing", "auth"].includes(location.page);
+  const isPanel = !["landing", "auth", "setPassword"].includes(location.page);
   const isPatientPortal = location.page === "patientPortal";
   const visibleNavigationItems = (isPatientPortal
     ? [{ id: "patientPortal", label: "بوابة المريض", icon: Users, public: true }]
@@ -118,7 +128,7 @@ function AppContent() {
       <NavigationContext.Provider value={{ ...location, navigate }}>
         <Toaster position="top-center" richColors />
         {!isPanel && <div className="fixed left-4 top-4 z-50"><LanguageButton /></div>}
-        {!isPanel ? <ActivePage /> : (
+        {!isPanel ? (location.page === "setPassword" ? <ActivePage userId={location.params?.userId} resetToken={location.params?.resetToken} /> : <ActivePage />) : (
           <div className="flex min-h-screen">
             {mobileOpen && <div className="fixed inset-0 z-30 bg-foreground/30 md:hidden" onClick={() => setMobileOpen(false)} />}
             <aside className={cn(
