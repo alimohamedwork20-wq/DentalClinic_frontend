@@ -86,8 +86,16 @@ function AppContent() {
   const { grantedPolicies, refreshConfiguration } = useLocalization();
   useEffect(() => {
     if (typeof window === "undefined") return;
-    sessionStorage.setItem("dental-clinic-location", JSON.stringify(location));
+    if (location.page !== "setPassword") {
+      sessionStorage.setItem("dental-clinic-location", JSON.stringify(location));
+    }
   }, [location]);
+
+  useEffect(() => {
+    const handlePopState = () => setLocation(readLocation());
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
   const isGranted = (permissionName) => hasPermission(grantedPolicies, permissionName);
 
   useEffect(() => {
