@@ -225,8 +225,8 @@ export default function AuthPage() {
 
           {mode === "code" && <>
             <button type="button" onClick={() => setMode("login")} className="mb-5 flex items-center gap-2 self-start text-sm text-blue-600"><ArrowRight size={17}/> رجوع لتسجيل الدخول</button>
-            <div className="mb-6"><div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-600"><Smartphone/></div><h2 className="text-2xl font-bold text-slate-900">الدخول بالكود</h2><p className="mt-2 text-sm leading-6 text-slate-500">واجهة الدخول بالكود جاهزة للتوصيل، لكن خدمة إرسال كود تسجيل الدخول والتحقق منه غير موجودة ضمن خدمات الـ API الحالية.</p></div>
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800">محتاجين نحدد مسارات الـ API الخاصة بإرسال كود الدخول والتحقق منه من الـ Swagger قبل ربطها، حتى لا نرسل طلبات إلى Endpoints غير موجودة.</div>
+            <div className="mb-6"><div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-600"><Smartphone/></div><h2 className="text-2xl font-bold text-slate-900">تفعيل حساب مريض موجود</h2><p className="mt-2 text-sm leading-6 text-slate-500">لو العيادة أنشأت لك ملفًا طبيًا بالفعل، يمكنك تفعيل حسابك باستخدام رقم الهاتف ورمز PIN.</p></div>
+            <Button type="button" onClick={() => navigate("patientPin")} className="h-12 w-full rounded-xl bg-blue-600 hover:bg-blue-700">الانتقال إلى التحقق برمز PIN</Button>
           </>}
         </section>
       </div>

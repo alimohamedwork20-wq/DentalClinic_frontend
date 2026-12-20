@@ -23,6 +23,7 @@ import { LocalizationProvider, useLocalization } from "@/context/LocalizationCon
 import { AuthorizationProvider, hasPermission, PERMISSIONS } from "@/services/Authorization";
 import LandingPage from "@/pages/Landing/LandingPage";
 import AuthPage from "@/pages/Auth/AuthPage";
+import PatientPinPage from "@/pages/Auth/PatientPinPage";
 import DashboardPage from "@/pages/Dashboard/DashboardPage";
 import AppointmentsPage from "@/pages/Appointments/AppointmentsPage";
 import PatientsPage from "@/pages/Patients/PatientsPage";
@@ -40,6 +41,7 @@ import SetPasswordPage from "@/pages/Doctors/SetPasswordPage";
 const pages = {
   landing: LandingPage,
   auth: AuthPage,
+  patientPin: PatientPinPage,
   dashboard: DashboardPage,
   appointments: AppointmentsPage,
   patients: PatientsPage,
