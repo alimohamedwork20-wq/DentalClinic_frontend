@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { useNavigation } from "@/context/NavigationContext";
 import { useLocalization } from "@/context/LocalizationContext";
 import { toast } from "sonner";
+import { PatientService } from "@/services/PatientService";
 
 const inputClass = "h-12 rounded-xl border-slate-200 bg-slate-50 text-left tracking-wide focus-visible:bg-white";
 
@@ -14,14 +15,42 @@ export default function PatientPinPage() {
   const { direction } = useLocalization();
   const [phone, setPhone] = useState("");
   const [pin, setPin] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!phone.trim() || !pin.trim()) {
-      toast.error("أدخل رقم الهاتف ورقم PIN أولًا.");
+    const normalizedPhone = phone.trim();
+    const normalizedPin = pin.trim();
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (!normalizedPhone || !normalizedPin) {
+      toast.error("أدخل رقم الهاتف ورمز PIN أولًا.");
       return;
     }
-    toast.info("واجهة التحقق جاهزة. ربط خدمة RegisterFromPin ينتظر تأكيد مسار الـ API من Swagger المحدث.");
+    if (!uuidPattern.test(normalizedPin)) {
+      toast.error("رمز PIN يجب أن يكون UUID صحيحًا.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const result = await PatientService.registerFromPin(normalizedPin, normalizedPhone);
+      const code = result?.code ?? result?.Code;
+      const patientId = result?.patientId ?? result?.PatientId;
+
+      if (!code || !patientId) {
+        throw new Error("استجابة التحقق غير مكتملة. لم يتم استلام كود التحقق أو معرف المريض.");
+      }
+
+      localStorage.setItem("patient-registration-code", code);
+      localStorage.setItem("patient-registration-id", patientId);
+      toast.success("تم التحقق من رمز PIN. أكمل إنشاء حسابك.");
+      navigate("auth", { mode: "alreadyHavePatient" });
+    } catch (error) {
+      toast.error(error?.message || "تعذر التحقق من بيانات PIN.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -48,8 +77,8 @@ export default function PatientPinPage() {
           </div>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2"><Label htmlFor="patient-phone" className="text-xs font-semibold text-slate-600">رقم الهاتف المسجل لدى العيادة</Label><div className="relative"><Phone className="absolute right-3 top-3.5 h-4 w-4 text-slate-400" /><Input id="patient-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01xxxxxxxxx" value={phone} onChange={(event) => setPhone(event.target.value)} className={inputClass + " pr-10"} /></div></div>
-            <div className="space-y-2"><Label htmlFor="patient-pin" className="text-xs font-semibold text-slate-600">رمز PIN</Label><div className="relative"><KeyRound className="absolute right-3 top-3.5 h-4 w-4 text-slate-400" /><Input id="patient-pin" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="أدخل رمز PIN" value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))} className={inputClass + " pr-10"} /></div><p className="text-xs leading-6 text-slate-400">تأكد من إدخال الرمز المرتبط بنفس رقم الهاتف.</p></div>
-            <Button type="submit" className="h-12 w-full rounded-xl bg-blue-600 text-base hover:bg-blue-700">التحقق والمتابعة</Button>
+            <div className="space-y-2"><Label htmlFor="patient-pin" className="text-xs font-semibold text-slate-600">رمز PIN</Label><div className="relative"><KeyRound className="absolute right-3 top-3.5 h-4 w-4 text-slate-400" /><Input id="patient-pin" type="text" inputMode="text" autoComplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value={pin} onChange={(event) => setPin(event.target.value.trim())} className={inputClass + " pr-10"} /></div><p className="text-xs leading-6 text-slate-400">تأكد من إدخال الرمز المرتبط بنفس رقم الهاتف.</p></div>
+            <Button type="submit" disabled={submitting} className="h-12 w-full rounded-xl bg-blue-600 text-base hover:bg-blue-700">{submitting ? "جارٍ التحقق..." : "التحقق والمتابعة"}</Button>
           </form>
           <div className="mt-7 rounded-xl border border-blue-100 bg-blue-50/70 p-4 text-sm leading-6 text-slate-600"><p className="font-semibold text-slate-800">ليس لديك ملف طبي حتى الآن؟</p><p className="mt-1">يمكنك إنشاء حساب مريض جديد من صفحة التسجيل.</p><button type="button" onClick={() => navigate("auth")} className="mt-2 font-semibold text-blue-600 hover:underline">العودة واختيار مريض جديد</button></div>
         </section>
