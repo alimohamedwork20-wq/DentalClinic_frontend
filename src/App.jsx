@@ -161,7 +161,7 @@ function AppContent() {
   };
 
   const ActivePage = pages[location.page];
-  const isPanel = !["landing", "auth", "setPassword"].includes(location.page);
+  const isPanel = !["landing", "auth", "patientPin", "setPassword"].includes(location.page);
   const isPatientPortal = location.page === "patientPortal";
   const visibleNavigationItems = (
     isPatientPortal
