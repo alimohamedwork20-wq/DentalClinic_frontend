@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigation } from "@/context/NavigationContext";
 import { AuthService } from "@/services/AuthService";
+import { PatientService } from "@/services/PatientService";
 import { useLocalization } from "@/context/LocalizationContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,8 +26,8 @@ function Field({ label, id, ...props }) {
 
 export default function AuthPage() {
   const { direction } = useLocalization();
-  const { navigate } = useNavigation();
-  const [mode, setMode] = useState("login");
+  const { navigate, params } = useNavigation();
+  const [mode, setMode] = useState(params?.mode === "alreadyHavePatient" ? "alreadyHavePatient" : "login");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -87,6 +88,50 @@ export default function AuthPage() {
       setMode("login");
     } catch (error) {
       toast.error(error.message || "فشل إنشاء الحساب");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRegisterExistingPatient = async (event) => {
+    event.preventDefault();
+    const patientId = localStorage.getItem("patient-registration-id");
+    const verificationCode = localStorage.getItem("patient-registration-code");
+
+    if (!patientId || !verificationCode) {
+      toast.error("بيانات التحقق غير موجودة أو انتهت الجلسة. أعد التحقق باستخدام PIN.");
+      setMode("login");
+      return;
+    }
+    if (!register.userName.trim() || !register.email.trim() || !register.password || !register.confirmPassword) {
+      toast.error("أكمل اسم المستخدم والبريد الإلكتروني وكلمة المرور.");
+      return;
+    }
+    if (register.password !== register.confirmPassword) {
+      toast.error("كلمتا المرور غير متطابقتين.");
+      return;
+    }
+    if (register.password.length < 6) {
+      toast.error("كلمة المرور قصيرة جدًا.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await PatientService.alreadyHavePatient(patientId, verificationCode, {
+        userName: register.userName.trim(),
+        email: register.email.trim(),
+        password: register.password,
+      });
+      localStorage.removeItem("patient-registration-id");
+      localStorage.removeItem("patient-registration-code");
+      toast.success("تم إنشاء حسابك وربطه بملف المريض بنجاح. يمكنك تسجيل الدخول الآن.");
+      setIdentifier(register.userName.trim());
+      setPassword("");
+      setRegister(initialRegister);
+      setMode("login");
+    } catch (error) {
+      toast.error(error?.message || "فشل إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.");
     } finally {
       setSubmitting(false);
     }
@@ -207,6 +252,19 @@ export default function AuthPage() {
               <Field id="register-password" label="كلمة المرور" type="password" value={register.password} onChange={(e) => updateRegister("password", e.target.value)} autoComplete="new-password" />
               <Field id="confirmPassword" label="تأكيد كلمة المرور" type="password" value={register.confirmPassword} onChange={(e) => updateRegister("confirmPassword", e.target.value)} autoComplete="new-password" />
               <div className="pt-2 sm:col-span-2"><Button type="submit" disabled={submitting} className="h-12 w-full rounded-xl bg-blue-600 hover:bg-blue-700">{submitting ? "جارٍ إنشاء الحساب..." : "إنشاء حساب المريض"}</Button></div>
+            </form>
+          </>}
+
+          {mode === "alreadyHavePatient" && <>
+            <button type="button" onClick={() => navigate("patientPin")} className="mb-5 flex items-center gap-2 self-start text-sm text-blue-600"><ArrowRight size={17}/> رجوع للتحقق من PIN</button>
+            <h2 className="text-2xl font-bold text-slate-900">إكمال إنشاء حسابك</h2>
+            <p className="mb-5 mt-2 text-sm text-slate-500">أدخل بيانات تسجيل الدخول لربط حسابك بملفك الطبي الموجود بالفعل.</p>
+            <form onSubmit={handleRegisterExistingPatient} className="space-y-4">
+              <Field id="existing-userName" label="اسم المستخدم" value={register.userName} onChange={(e) => updateRegister("userName", e.target.value)} autoComplete="username" />
+              <Field id="existing-email" label="البريد الإلكتروني" type="email" value={register.email} onChange={(e) => updateRegister("email", e.target.value)} autoComplete="email" />
+              <Field id="existing-password" label="كلمة المرور" type="password" value={register.password} onChange={(e) => updateRegister("password", e.target.value)} autoComplete="new-password" />
+              <Field id="existing-confirm-password" label="تأكيد كلمة المرور" type="password" value={register.confirmPassword} onChange={(e) => updateRegister("confirmPassword", e.target.value)} autoComplete="new-password" />
+              <Button type="submit" disabled={submitting} className="h-12 w-full rounded-xl bg-blue-600 hover:bg-blue-700">{submitting ? "جارٍ إنشاء الحساب..." : "إنشاء الحساب وربطه بملفي الطبي"}</Button>
             </form>
           </>}
 
