@@ -72,8 +72,18 @@ const navigationItems = [
   },
   { id: "patientPortal", label: "بوابة المريض", icon: Users },
   { id: "doctorPortal", label: "بوابة الطبيب", icon: Stethoscope },
-  { id: "roles", label: "إدارة الأدوار", icon: ShieldCheck, requiredPolicy: null },
-  { id: "permissions", label: "إدارة الصلاحيات", icon: KeyRound, requiredPolicy: null },
+  {
+    id: "roles",
+    label: "إدارة الأدوار",
+    icon: ShieldCheck,
+    requiredPolicy: PERMISSIONS.Roles.View,
+  },
+  {
+    id: "permissions",
+    label: "إدارة الصلاحيات",
+    icon: KeyRound,
+    requiredPolicy: PERMISSIONS.Permissions.View,
+  },
 ];
 
 function LanguageButton() {
@@ -173,6 +183,8 @@ function AppContent() {
     patientFile: PERMISSIONS.Patients.View,
     doctors: PERMISSIONS.Doctors.View,
     specialties: PERMISSIONS.Specialties.View,
+    roles: PERMISSIONS.Roles.View,
+    permissions: PERMISSIONS.Permissions.View,
   };
   const publicPages = new Set(["dashboard", "patientPortal", "doctorPortal"]);
   const requiredPagePolicy = pagePolicies[location.page];
