@@ -14,6 +14,7 @@ import {
   KeyRound,
   Languages,
 } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
@@ -21,6 +22,7 @@ import { AuthService } from "@/services/AuthService";
 import { NavigationContext } from "@/context/NavigationContext";
 import { LocalizationProvider, useLocalization } from "@/context/LocalizationContext";
 import { AuthorizationProvider, hasPermission, PERMISSIONS } from "@/services/Authorization";
+
 import LandingPage from "@/pages/Landing/LandingPage";
 import AuthPage from "@/pages/Auth/AuthPage";
 import PatientPinPage from "@/pages/Auth/PatientPinPage";
@@ -58,21 +60,71 @@ const pages = {
 };
 
 const navigationItems = [
-  { id: "dashboard", label: "Auth:Navigation:Dashboard", icon: LayoutDashboard },
-  { id: "appointments", label: "Auth:Navigation:Appointments", icon: CalendarDays },
-  { id: "patients", label: "Auth:Navigation:Patients", icon: Users, requiredPolicy: PERMISSIONS.Patients.View },
-  { id: "visits", label: "Auth:Navigation:Visits", icon: ClipboardList },
-  { id: "services", label: "Auth:Navigation:Services", icon: BadgeDollarSign },
-  { id: "doctors", label: "Auth:Navigation:Doctors", icon: Stethoscope, requiredPolicy: PERMISSIONS.Doctors.View },
-  { id: "specialties", label: "Auth:Navigation:Specialties", icon: ClipboardList, requiredPolicy: PERMISSIONS.Specialties.View },
-  { id: "patientPortal", label: "Auth:Navigation:PatientPortal", icon: Users },
-  { id: "doctorPortal", label: "Auth:Navigation:DoctorPortal", icon: Stethoscope },
-  { id: "roles", label: "Auth:Navigation:Roles", icon: ShieldCheck, requiredPolicy: PERMISSIONS.Roles.View },
-  { id: "permissions", label: "Auth:Navigation:Permissions", icon: KeyRound, requiredPolicy: PERMISSIONS.Permissions.View },
+  {
+    id: "dashboard",
+    label: "Auth:Navigation:Dashboard",
+    icon: LayoutDashboard,
+  },
+  {
+    id: "appointments",
+    label: "Auth:Navigation:Appointments",
+    icon: CalendarDays,
+  },
+  {
+    id: "patients",
+    label: "Auth:Navigation:Patients",
+    icon: Users,
+    requiredPolicy: PERMISSIONS.Patients.View,
+  },
+  {
+    id: "visits",
+    label: "Auth:Navigation:Visits",
+    icon: ClipboardList,
+  },
+  {
+    id: "services",
+    label: "Auth:Navigation:Services",
+    icon: BadgeDollarSign,
+  },
+  {
+    id: "doctors",
+    label: "Auth:Navigation:Doctors",
+    icon: Stethoscope,
+    requiredPolicy: PERMISSIONS.Doctors.View,
+  },
+  {
+    id: "specialties",
+    label: "Auth:Navigation:Specialties",
+    icon: ClipboardList,
+    requiredPolicy: PERMISSIONS.Specialties.View,
+  },
+  {
+    id: "patientPortal",
+    label: "Auth:Navigation:PatientPortal",
+    icon: Users,
+  },
+  {
+    id: "doctorPortal",
+    label: "Auth:Navigation:DoctorPortal",
+    icon: Stethoscope,
+  },
+  {
+    id: "roles",
+    label: "Auth:Navigation:Roles",
+    icon: ShieldCheck,
+    requiredPolicy: PERMISSIONS.Roles.View,
+  },
+  {
+    id: "permissions",
+    label: "Auth:Navigation:Permissions",
+    icon: KeyRound,
+    requiredPolicy: PERMISSIONS.Permissions.View,
+  },
 ];
 
 function LanguageButton() {
   const { language, setLanguage } = useLocalization();
+
   return (
     <button
       type="button"
@@ -93,8 +145,12 @@ function LocalizedLabel({ value }) {
 
 function AppContent() {
   const readLocation = () => {
-    if (typeof window === "undefined") return { page: "landing", params: {} };
+    if (typeof window === "undefined") {
+      return { page: "landing", params: {} };
+    }
+
     const match = window.location.pathname.match(/^\/set-password\/([^/]+)\/([^/]+)\/?$/);
+
     if (match) {
       try {
         return {
@@ -105,11 +161,16 @@ function AppContent() {
           },
         };
       } catch {
-        return { page: "setPassword", params: { invalid: true } };
+        return {
+          page: "setPassword",
+          params: { invalid: true },
+        };
       }
     }
+
     try {
       const saved = JSON.parse(sessionStorage.getItem("dental-clinic-location") || "null");
+
       return saved && pages[saved.page] && saved.page !== "setPassword"
         ? { page: saved.page, params: saved.params || {} }
         : { page: "landing", params: {} };
@@ -117,12 +178,18 @@ function AppContent() {
       return { page: "landing", params: {} };
     }
   };
+
   const [location, setLocation] = useState(readLocation);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { grantedPolicies, refreshConfiguration, direction, localize } = useLocalization();
+
+  const { configuration, grantedPolicies, refreshConfiguration, direction, localize } =
+    useLocalization();
+
   const isRtl = direction === "rtl";
+
   useEffect(() => {
     if (typeof window === "undefined") return;
+
     if (location.page !== "setPassword") {
       sessionStorage.setItem("dental-clinic-location", JSON.stringify(location));
     }
@@ -130,18 +197,25 @@ function AppContent() {
 
   useEffect(() => {
     const handlePopState = () => setLocation(readLocation());
+
     window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
   }, []);
+
   const isGranted = (permissionName) => hasPermission(grantedPolicies, permissionName);
 
   useEffect(() => {
     if (["landing", "auth"].includes(location.page)) return;
+
     refreshConfiguration().catch(() => {});
   }, [location.page, refreshConfiguration]);
 
   const navigate = (page, params = {}) => {
     if (!pages[page]) return;
+
     setLocation({ page, params });
     setMobileOpen(false);
   };
@@ -149,6 +223,11 @@ function AppContent() {
   const handleLogout = async () => {
     try {
       await AuthService.logout();
+
+      await refreshConfiguration().catch(() => {});
+
+      sessionStorage.removeItem("dental-clinic-location");
+
       toast.success("تم تسجيل الخروج بنجاح");
       navigate("auth");
     } catch (error) {
@@ -157,13 +236,38 @@ function AppContent() {
   };
 
   const ActivePage = pages[location.page];
+
   const isPanel = !["landing", "auth", "patientPin", "setPassword"].includes(location.page);
+
   const isPatientPortal = location.page === "patientPortal";
-  const visibleNavigationItems = (
-    isPatientPortal
-      ? [{ id: "patientPortal", label: "Auth:Navigation:PatientPortal", icon: Users, public: true }]
-      : navigationItems
-  ).filter((item) => item.public || !item.requiredPolicy || isGranted(item.requiredPolicy));
+  const isDoctorPortal = location.page === "doctorPortal";
+
+  // Determine the current user's role.
+  const roles = (configuration?.currentUser?.roles ?? []).map((role) => String(role).toLowerCase());
+
+  // Admin has access to the full navigation.
+  // Patients and doctors are restricted to their own portals.
+  const portal = roles.includes("admin")
+    ? null
+    : roles.includes("patient")
+      ? "patientPortal"
+      : roles.includes("doctor")
+        ? "doctorPortal"
+        : null;
+
+  // Redirect patients and doctors to their own portal.
+  useEffect(() => {
+    if (portal && isPanel && location.page !== portal) {
+      setLocation({ page: portal, params: {} });
+      setMobileOpen(false);
+    }
+  }, [portal, isPanel, location.page]);
+
+  // Filter navigation according to role and permissions.
+  const visibleNavigationItems = navigationItems
+    .filter((item) => !portal || item.id === portal)
+    .filter((item) => !item.requiredPolicy || isGranted(item.requiredPolicy));
+
   const pagePolicies = {
     patients: PERMISSIONS.Patients.View,
     patientFile: PERMISSIONS.Patients.View,
@@ -172,8 +276,11 @@ function AppContent() {
     roles: PERMISSIONS.Roles.View,
     permissions: PERMISSIONS.Permissions.View,
   };
+
   const publicPages = new Set(["dashboard", "patientPortal", "doctorPortal"]);
+
   const requiredPagePolicy = pagePolicies[location.page];
+
   const isPageAllowed =
     publicPages.has(location.page) ||
     (Boolean(requiredPagePolicy) && isGranted(requiredPagePolicy));
@@ -182,11 +289,13 @@ function AppContent() {
     <AuthorizationProvider value={{ grantedPolicies }}>
       <NavigationContext.Provider value={{ ...location, navigate }}>
         <Toaster position="top-center" richColors />
+
         {!isPanel && (
           <div className="fixed left-4 top-4 z-50">
             <LanguageButton />
           </div>
         )}
+
         {!isPanel ? (
           location.page === "setPassword" ? (
             <ActivePage userId={location.params?.userId} resetToken={location.params?.resetToken} />
@@ -201,6 +310,7 @@ function AppContent() {
                 onClick={() => setMobileOpen(false)}
               />
             )}
+
             <aside
               className={cn(
                 "fixed inset-y-0 z-40 flex w-64 flex-col bg-sidebar text-sidebar-foreground transition-transform md:sticky md:inset-auto md:top-0 md:h-screen md:translate-x-0",
@@ -213,8 +323,10 @@ function AppContent() {
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
                     <Sparkles className="h-5 w-5" />
                   </span>
+
                   <LocalizedLabel value="Auth:Navigation:ClinicName" />
                 </div>
+
                 <button
                   className="md:hidden"
                   onClick={() => setMobileOpen(false)}
@@ -223,9 +335,11 @@ function AppContent() {
                   <X className="h-5 w-5" />
                 </button>
               </div>
+
               <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
                 {visibleNavigationItems.map((item) => (
                   <button
+                    key={item.id}
                     type="button"
                     onClick={() => navigate(item.id)}
                     className={cn(
@@ -240,13 +354,24 @@ function AppContent() {
                   </button>
                 ))}
               </nav>
+
               <div className="border-t border-sidebar-border p-4">
                 <div className="mb-1 text-sm font-semibold">
-                  <LocalizedLabel value={isPatientPortal ? "Auth:Navigation:PatientAccount" : "Auth:Navigation:ClinicManager"} />
+                  <LocalizedLabel
+                    value={
+                      isPatientPortal
+                        ? "Auth:Navigation:PatientAccount"
+                        : isDoctorPortal
+                          ? "Auth:Navigation:DoctorAccount"
+                          : "Auth:Navigation:ClinicManager"
+                    }
+                  />
                 </div>
+
                 <div className="mb-3 text-xs opacity-70">
                   <LocalizedLabel value="Auth:Navigation:DemoMode" />
                 </div>
+
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -257,6 +382,7 @@ function AppContent() {
                 </button>
               </div>
             </aside>
+
             <div className="flex min-w-0 flex-1 flex-col">
               <header className="flex items-center justify-between gap-3 border-b bg-card px-4 py-3">
                 <div className="flex items-center gap-3">
@@ -267,12 +393,15 @@ function AppContent() {
                   >
                     <Menu className="h-6 w-6" />
                   </button>
+
                   <span className="font-display font-bold md:hidden">
                     <LocalizedLabel value="Auth:Navigation:ClinicName" />
                   </span>
                 </div>
+
                 <LanguageButton />
               </header>
+
               <main className="flex-1 p-4 md:p-8">
                 {isPageAllowed ? (
                   <ActivePage id={location.params?.id} />
