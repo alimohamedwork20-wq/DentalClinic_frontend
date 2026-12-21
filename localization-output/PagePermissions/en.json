@@ -1,0 +1,19 @@
+{
+  "culture": "en",
+  "texts": {
+    "اختار دورًا وحدد الصلاحيات الممنوحة له.": "Select a role and specify the permissions granted to it.",
+    "اختر دورًا": "Select a Role",
+    "إدارة الصلاحيات": "Permission Management",
+    "الدور": "Role",
+    "تحديث": "Update",
+    "تعذر تحميل الأدوار": "Unable to load roles",
+    "تعذر تحميل الصلاحيات": "Unable to load permissions",
+    "تعذر حفظ الصلاحيات": "Unable to save the permissions",
+    "تم حفظ صلاحيات الدور": "Role permissions have been saved",
+    "جارٍ الحفظ...": "Saving...",
+    "جارٍ تحميل الصلاحيات...": "Loading permissions...",
+    "حفظ الصلاحيات": "Save permissions",
+    "لا توجد أدوار متاحة.": "No roles available.",
+    "لم يُرجع الخادم مجموعات صلاحيات لهذا الدور.": "The server did not return permission groups for this role."
+  }
+}

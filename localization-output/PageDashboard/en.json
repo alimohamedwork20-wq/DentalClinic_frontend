@@ -1,0 +1,15 @@
+{
+  "culture": "en",
+  "texts": {
+    "أهلاً بك 👋": "Welcome!",
+    "بانتظار التأكيد": "Waiting for confirmation",
+    "عدد الأطباء": "Number of doctors.",
+    "عدد المرضى": "Number of patients",
+    "عرض كل المواعيد": "View all appointments",
+    "لا توجد مواعيد اليوم": "No appointments today",
+    "مؤكد": "Confirmed",
+    "مكتمل": "Completed",
+    "ملغي": "Cancelled",
+    "مواعيد اليوم": "Today's appointments"
+  }
+}
