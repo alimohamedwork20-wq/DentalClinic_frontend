@@ -58,7 +58,7 @@ export default function AppointmentsPage() {
   };
   const setSt = (a, s) => {
     db.update("appointments", a.id, { status: s });
-    toast.success(`تم تغيير الحالة إلى: ${STATUS_LABELS[s]}`);
+    toast.success(`تم تغيير الحالة إلى: ${localize(({ pending: "Appointments:Texts:WaitingForConfirmation", confirmed: "Appointments:Texts:Confirmed", completed: "Appointments:Texts:Completed", cancelled: "Appointments:Texts:Cancelled" })[s] || "Appointments:Texts:Status")}`);
   };
 
   return (

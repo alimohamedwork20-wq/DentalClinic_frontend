@@ -105,7 +105,7 @@ export default function PatientPortalPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="mb-1 text-sm font-medium text-primary">{localize("PatientPortal:Texts:PatientPortal")}</p>
-          <h1 className="text-2xl font-bold">أهلاً، {patient.full_name}</h1>
+          <h1 className="text-2xl font-bold">{localize("PatientPortal:Texts:Hello")} {patient.full_name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{localize("PatientPortal:Texts:FollowYourMedicalAppointmentsAndServicesFromOnePlace")}</p>
         </div>
         <Button onClick={() => setTab("book")}><Plus className="ml-2 h-4 w-4" />{localize("PatientPortal:Texts:BookANewAppointment")} </Button>

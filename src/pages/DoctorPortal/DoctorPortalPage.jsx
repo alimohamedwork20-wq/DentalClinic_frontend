@@ -87,7 +87,7 @@ export default function DoctorPortalPage() {
   return (
     <div dir="rtl" className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div><p className="mb-1 text-sm font-medium text-primary">{localize("DoctorPortal:Texts:DoctorPortal")}</p><h1 className="text-2xl font-bold">مرحباً، {doctor.name}</h1><p className="mt-1 text-sm text-muted-foreground">{localize("DoctorPortal:Texts:FollowYourScheduleAndAppointmentRequests")}</p></div>
+        <div><p className="mb-1 text-sm font-medium text-primary">{localize("DoctorPortal:Texts:DoctorPortal")}</p><h1 className="text-2xl font-bold">{localize("DoctorPortal:Texts:Hello")} {doctor.name}</h1><p className="mt-1 text-sm text-muted-foreground">{localize("DoctorPortal:Texts:FollowYourScheduleAndAppointmentRequests")}</p></div>
         <div className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm"><Stethoscope className="h-4 w-4 text-primary" />{doctor.specialty || localize("DoctorPortal:Texts:Doctor")}</div>
       </div>
       <div className="flex flex-wrap gap-2 rounded-2xl border bg-card p-2">
