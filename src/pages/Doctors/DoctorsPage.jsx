@@ -30,7 +30,7 @@ const SIZE = 10,
   };
 const field = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 export default function DoctorsPage() {
-  const { localize, direction } = useLocalization();
+  const { localize, direction } = useLocalization("Doctors");
   const [items, setItems] = useState([]),
     [specialties, setSpecialties] = useState([]),
     [total, setTotal] = useState(0),

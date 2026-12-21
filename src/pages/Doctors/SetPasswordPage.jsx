@@ -7,7 +7,7 @@ import { AuthService } from "@/services/AuthService";
 import { useLocalization } from "@/context/LocalizationContext";
 
 export default function SetPasswordPage({ userId, resetToken }) {
-  const { localize, direction } = useLocalization();
+  const { localize, direction } = useLocalization("Doctors");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);

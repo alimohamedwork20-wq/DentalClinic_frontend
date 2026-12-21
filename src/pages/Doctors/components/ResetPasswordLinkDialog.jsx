@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useLocalization } from "@/context/LocalizationContext";
 
 export default function ResetPasswordLinkDialog({ link, onClose }) {
-  const { localize, direction } = useLocalization();
+  const { localize, direction } = useLocalization("Doctors");
   const [copied, setCopied] = useState(false);
 
   const copyLink = async () => {
