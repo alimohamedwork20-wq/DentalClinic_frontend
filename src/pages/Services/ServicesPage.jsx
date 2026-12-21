@@ -8,24 +8,24 @@ export default function ServicesPage() {
     <CrudPage
       CreateModal={CreateServiceModal}
       EditModal={EditServiceModal}
-      title="الخدمات والأسعار"
-      subtitle="الخدمات المقدمة في العيادة مع أسعارها"
+      title="Services:Texts:ServicesAndPrices"
+      subtitle="Services:Texts:ServicesOfferedAtTheClinicWithTheirPrices"
       table="services"
-      addLabel="إضافة خدمة"
+      addLabel="Services:Texts:AddService"
       defaults={{ active: true, duration_minutes: 30 }}
       fields={[
-        { name: "name", label: "اسم الخدمة", required: true },
-        { name: "price", label: "السعر (ر.س)", type: "number", required: true },
-        { name: "duration_minutes", label: "المدة (دقيقة)", type: "number" },
-        { name: "active", label: "متاحة", type: "switch" },
-        { name: "description", label: "الوصف", type: "textarea" },
+        { name: "name", label: "Services:Texts:ServiceName", required: true },
+        { name: "price", label: "Services:Texts:PriceSAR", type: "number", required: true },
+        { name: "duration_minutes", label: "Services:Texts:DurationMinutes", type: "number" },
+        { name: "active", label: "Services:Texts:Available", type: "switch" },
+        { name: "description", label: "Services:Texts:Description", type: "textarea" },
       ]}
       columns={[
-        { label: "الخدمة", render: (r) => <span className="font-medium">{r.name}</span> },
-        { label: "الوصف", render: (r) => <span className="text-muted-foreground">{r.description}</span> },
-        { label: "السعر", render: (r) => <span className="font-semibold text-primary">{money(r.price)}</span> },
-        { label: "المدة", render: (r) => `${r.duration_minutes} دقيقة` },
-        { label: "الحالة", render: (r) => (r.active ? "متاحة" : "موقوفة") },
+        { label: "Services:Texts:Service", render: (r) => <span className="font-medium">{r.name}</span> },
+        { label: "Services:Texts:Description", render: (r) => <span className="text-muted-foreground">{r.description}</span> },
+        { label: "Services:Texts:Price", render: (r) => <span className="font-semibold text-primary">{money(r.price)}</span> },
+        { label: "Services:Texts:Duration", render: (r) => `${r.duration_minutes} دقيقة` },
+        { label: "Services:Texts:Status", render: (r) => (r.active ? "Services:Texts:Available" : "Services:Texts:Suspended") },
       ]}
     />
   );

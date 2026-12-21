@@ -13,7 +13,7 @@ type Grant = { name: string; displayName?: string; isGranted: boolean; isEditabl
 type Group = { name: string; displayName?: string; permissions?: Grant[] };
 
 export default function PermissionsPage() {
-  const { localize, direction } = useLocalization();
+  const { localize, direction } = useLocalization("Permissions");
   const { can } = useAuthorization();
   const [roles, setRoles] = useState<{ id: string; name: string }[]>([]);
   const [roleName, setRoleName] = useState("");

@@ -21,8 +21,8 @@ export default function CrudFormModal({ title, open, onOpenChange, fields, form,
           ))}
         </div>
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{localize("إلغاء")}</Button>
-          <Button onClick={onSave}>{localize("حفظ")}</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{localize("Services:Texts:Cancel")}</Button>
+          <Button onClick={onSave}>{localize("Services:Texts:Save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -36,7 +36,7 @@ function FormField({ f, value, onChange }) {
   if (f.type === "select") {
     return (
       <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-        <option value="">— {localize("اختر")} —</option>
+        <option value="">— {localize("Services:Texts:Select")} —</option>
         {f.options?.map((option) => <option key={option.value} value={option.value}>{localize(option.label)}</option>)}
       </select>
     );

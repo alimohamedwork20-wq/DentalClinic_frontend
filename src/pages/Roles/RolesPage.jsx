@@ -20,7 +20,7 @@ import { useLocalization } from "@/context/LocalizationContext";
 import { PERMISSIONS, useAuthorization } from "@/services/Authorization";
 
 export default function RolesPage() {
-  const { localize, direction } = useLocalization();
+  const { localize, direction } = useLocalization("Roles");
   const { can } = useAuthorization();
 
   const [roles, setRoles] = useState([]);

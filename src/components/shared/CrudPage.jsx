@@ -48,7 +48,7 @@ export function CrudPage(p) {
   };
 
   const save = async () => {
-    for (const f of p.fields) if (f.required && !form[f.name]) return void toast.error(`حقل "${f.label}" مطلوب`);
+    for (const f of p.fields) if (f.required && !form[f.name]) return void toast.error(localize("Services:Texts:FieldIsRequired").replace("{{0}}", f.label));
     const payload = {};
     p.fields.forEach((f) => {
       const v = form[f.name];
@@ -57,7 +57,7 @@ export function CrudPage(p) {
     let row;
     if (editing) { db.update(p.table, editing.id, payload); row = { ...editing, ...payload }; }
     else row = db.create(p.table, payload);
-    toast.success(editing ? "تم التعديل" : "تمت الإضافة");
+    toast.success(localize(editing ? "Services:Texts:TheEditHasBeenCompleted" : "Services:Texts:Added"));
     setOpen(false);
     p.onSaved?.(row, !editing);
   };
@@ -65,7 +65,7 @@ export function CrudPage(p) {
   const remove = () => {
     db.remove(p.table, del.id);
     setDel(null);
-    toast.success("تم الحذف");
+    toast.success(localize("Services:Texts:TheDeletionHasBeenCompleted"));
   };
 
   return (
@@ -78,9 +78,9 @@ export function CrudPage(p) {
         <div className="flex gap-2">
           <div className="relative">
             <Search className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={localize("بحث...")} className="w-56 pr-9 bg-card" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={localize("Services:Texts:Search")} className="w-56 pr-9 bg-card" />
           </div>
-          {!p.readOnly && canCreate && <Button onClick={openNew}><Plus className="h-4 w-4" />{localize(p.addLabel ?? "إضافة")}</Button>}
+          {!p.readOnly && canCreate && <Button onClick={openNew}><Plus className="h-4 w-4" />{localize(p.addLabel ?? "Services:Texts:Add")}</Button>}
         </div>
       </div>
 
@@ -90,12 +90,12 @@ export function CrudPage(p) {
             <thead className="bg-secondary/60 text-secondary-foreground">
               <tr>
                 {p.columns.map((c) => <th key={c.label} className="px-4 py-3 text-right font-semibold">{localize(c.label)}</th>)}
-                <th className="px-4 py-3 text-right font-semibold w-32">{localize("إجراءات")}</th>
+                <th className="px-4 py-3 text-right font-semibold w-32">{localize("Services:Texts:Procedures")}</th>
               </tr>
             </thead>
             <tbody>
-              {isLoading && <tr><td colSpan={99} className="p-8 text-center text-muted-foreground">{localize("جارِ التحميل...")}</td></tr>}
-              {!isLoading && rows.length === 0 && <tr><td colSpan={99} className="p-8 text-center text-muted-foreground">{localize("لا توجد بيانات بعد")}</td></tr>}
+              {isLoading && <tr><td colSpan={99} className="p-8 text-center text-muted-foreground">{localize("Services:Texts:Loading")}</td></tr>}
+              {!isLoading && rows.length === 0 && <tr><td colSpan={99} className="p-8 text-center text-muted-foreground">{localize("Services:Texts:NoDataYet")}</td></tr>}
               {rows.map((r) => (
                 <tr key={r.id} className="border-t hover:bg-muted/40">
                   {p.columns.map((c) => <td key={c.label} className="px-4 py-3">{c.render(r)}</td>)}
@@ -103,8 +103,8 @@ export function CrudPage(p) {
                     <div className="flex items-center gap-1">
                       {p.extraActions?.(r)}
                       {!p.readOnly && <>
-                        {canUpdate && <Button size="icon" variant="ghost" onClick={() => openEdit(r)} aria-label={localize("تعديل")}><Pencil className="h-4 w-4" /></Button>}
-                        {canDelete && <Button size="icon" variant="ghost" onClick={() => setDel(r)} aria-label={localize("حذف")} className="text-destructive"><Trash2 className="h-4 w-4" /></Button>}
+                        {canUpdate && <Button size="icon" variant="ghost" onClick={() => openEdit(r)} aria-label={localize("Services:Texts:Edit")}><Pencil className="h-4 w-4" /></Button>}
+                        {canDelete && <Button size="icon" variant="ghost" onClick={() => setDel(r)} aria-label={localize("Services:Texts:Delete")} className="text-destructive"><Trash2 className="h-4 w-4" /></Button>}
                       </>}
                     </div>
                   </td>
@@ -116,7 +116,7 @@ export function CrudPage(p) {
       </div>
 
       <FormModal
-        title={localize(editing ? "تعديل" : p.addLabel ?? "إضافة")}
+        title={localize(editing ? "Services:Texts:Edit" : p.addLabel ?? "Services:Texts:Add")}
         open={open}
         onOpenChange={setOpen}
         fields={p.fields}
@@ -128,12 +128,12 @@ export function CrudPage(p) {
       <AlertDialog open={!!del} onOpenChange={(o) => !o && setDel(null)}>
         <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
-            <AlertDialogTitle>{localize("تأكيد الحذف")}</AlertDialogTitle>
-            <AlertDialogDescription>{localize("هل أنت متأكد؟ لا يمكن التراجع عن هذه العملية.")}</AlertDialogDescription>
+            <AlertDialogTitle>{localize("Services:Texts:ConfirmDeletion")}</AlertDialogTitle>
+            <AlertDialogDescription>{localize("Services:Texts:AreYouSureThisActionCannotBeUndone")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel>{localize("إلغاء")}</AlertDialogCancel>
-            <AlertDialogAction onClick={remove} className="bg-destructive text-destructive-foreground">{localize("حذف")}</AlertDialogAction>
+            <AlertDialogCancel>{localize("Services:Texts:Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={remove} className="bg-destructive text-destructive-foreground">{localize("Services:Texts:Delete")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -148,8 +148,8 @@ export function FieldInput({ f, value, onChange }) {
   if (f.type === "select")
     return (
       <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-        <option value="">— {localize("اختر")} —</option>
-        {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        <option value="">— {localize("Services:Texts:Select")} —</option>
+        {f.options?.map((o) => <option key={o.value} value={o.value}>{localize(o.label)}</option>)}
       </select>
     );
   return <Input type={f.type ?? "text"} value={value ?? ""} onChange={(e) => onChange(e.target.value)} dir={f.type === "tel" || f.type === "email" || f.type === "url" ? "ltr" : undefined} />;

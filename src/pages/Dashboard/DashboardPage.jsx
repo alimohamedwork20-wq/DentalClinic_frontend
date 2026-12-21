@@ -2,8 +2,10 @@ import { CalendarDays, Users, Clock, Stethoscope } from "lucide-react";
 import { useTable } from "@/lib/mock-db";
 import { StatusBadge } from "@/components/StatusBadge";
 import AppLink from "@/components/AppLink";
+import { useLocalization } from "@/context/LocalizationContext";
 
 export default function DashboardPage() {
+  const { localize } = useLocalization("Dashboard");
   const appts = useTable("appointments");
   const patients = useTable("patients");
   const doctors = useTable("doctors");
@@ -14,16 +16,16 @@ export default function DashboardPage() {
   const name = (list, id) => list.find((x) => x.id === id)?.full_name ?? list.find((x) => x.id === id)?.name ?? "—";
 
   const stats = [
-    { label: "مواعيد اليوم", value: todays.length, icon: CalendarDays, cls: "bg-primary/10 text-primary" },
-    { label: "بانتظار التأكيد", value: pending, icon: Clock, cls: "bg-warning/15 text-warning" },
-    { label: "عدد المرضى", value: patients.length, icon: Users, cls: "bg-success/15 text-success" },
-    { label: "عدد الأطباء", value: doctors.length, icon: Stethoscope, cls: "bg-accent text-accent-foreground" },
+    { label: localize("Dashboard:Texts:TodaySAppointments"), value: todays.length, icon: CalendarDays, cls: "bg-primary/10 text-primary" },
+    { label: localize("Dashboard:Texts:WaitingForConfirmation"), value: pending, icon: Clock, cls: "bg-warning/15 text-warning" },
+    { label: localize("Dashboard:Texts:NumberOfPatients"), value: patients.length, icon: Users, cls: "bg-success/15 text-success" },
+    { label: localize("Dashboard:Texts:NumberOfDoctors"), value: doctors.length, icon: Stethoscope, cls: "bg-accent text-accent-foreground" },
   ];
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">أهلاً بك 👋</h1>
+        <h1 className="text-2xl font-bold">{localize("Dashboard:Texts:Welcome")}</h1>
         <p className="mt-1 text-muted-foreground">{new Date().toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -39,11 +41,11 @@ export default function DashboardPage() {
       </div>
       <div className="rounded-2xl border bg-card p-6 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">مواعيد اليوم</h2>
-          <AppLink to="/appointments" className="text-sm text-primary hover:underline">عرض كل المواعيد</AppLink>
+          <h2 className="text-lg font-semibold">{localize("Dashboard:Texts:TodaySAppointments")}</h2>
+          <AppLink to="/appointments" className="text-sm text-primary hover:underline">{localize("Dashboard:Texts:ViewAllAppointments")}</AppLink>
         </div>
         {todays.length === 0 ? (
-          <p className="py-6 text-center text-muted-foreground">لا توجد مواعيد اليوم</p>
+          <p className="py-6 text-center text-muted-foreground">{localize("Dashboard:Texts:NoAppointmentsToday")}</p>
         ) : (
           <div className="divide-y">
             {todays.map((a) => (

@@ -19,7 +19,7 @@ const SIZE = 10,
   EMPTY = { fullName: "", phone: "", address: "", gender: "1", dateOfBirth: "" };
 const field = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 export default function PatientsPage() {
-  const { localize, direction } = useLocalization();
+  const { localize, direction } = useLocalization("Patients");
   const [items, setItems] = useState([]),
     [total, setTotal] = useState(0),
     [loading, setLoading] = useState(true);

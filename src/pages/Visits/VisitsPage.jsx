@@ -16,31 +16,31 @@ export default function VisitsPage() {
     <CrudPage
       CreateModal={CreateVisitModal}
       EditModal={EditVisitModal}
-      title="سجل زيارات الطبيب"
-      subtitle="تدوين التشخيص والعلاج لكل زيارة"
+      title="Visits:Texts:DoctorSVisitRecord"
+      subtitle="Visits:Texts:RecordDiagnosisAndTreatmentForEachVisit"
       table="visits"
-      addLabel="تسجيل زيارة"
+      addLabel="Visits:Texts:RecordVisit"
       sort={(a, b) => b.visit_date.localeCompare(a.visit_date)}
       searchKeys={["diagnosis", "treatment", "_patient"]}
       defaults={{ visit_date: new Date().toISOString().slice(0, 10), cost: 0 }}
       fields={[
-        { name: "patient_id", label: "المريض", type: "select", options: patients, required: true },
-        { name: "doctor_id", label: "الطبيب", type: "select", options: doctors },
-        { name: "service_id", label: "الخدمة", type: "select", options: services },
-        { name: "visit_date", label: "تاريخ الزيارة", type: "date", required: true },
-        { name: "cost", label: "التكلفة", type: "number" },
-        { name: "diagnosis", label: "التشخيص", type: "textarea" },
-        { name: "treatment", label: "العلاج", type: "textarea" },
-        { name: "notes", label: "ملاحظات الطبيب", type: "textarea" },
+        { name: "patient_id", label: "Visits:Texts:Patient", type: "select", options: patients, required: true },
+        { name: "doctor_id", label: "Visits:Texts:Doctor", type: "select", options: doctors },
+        { name: "service_id", label: "Visits:Texts:Service", type: "select", options: services },
+        { name: "visit_date", label: "Visits:Texts:VisitDate", type: "date", required: true },
+        { name: "cost", label: "Visits:Texts:Cost", type: "number" },
+        { name: "diagnosis", label: "Visits:Texts:Diagnosis", type: "textarea" },
+        { name: "treatment", label: "Visits:Texts:Treatment", type: "textarea" },
+        { name: "notes", label: "Visits:Texts:DoctorSNotes", type: "textarea" },
       ]}
       columns={[
-        { label: "التاريخ", render: (r) => <span dir="ltr">{r.visit_date}</span> },
-        { label: "المريض", render: (r) => <span className="font-medium">{pList.find((p) => p.id === r.patient_id)?.full_name ?? "—"}</span> },
-        { label: "الطبيب", render: (r) => dList.find((d) => d.id === r.doctor_id)?.name ?? "—" },
-        { label: "الخدمة", render: (r) => name(services, r.service_id) },
-        { label: "التشخيص", render: (r) => r.diagnosis },
-        { label: "العلاج", render: (r) => r.treatment },
-        { label: "التكلفة", render: (r) => money(r.cost) },
+        { label: "Visits:Texts:Date", render: (r) => <span dir="ltr">{r.visit_date}</span> },
+        { label: "Visits:Texts:Patient", render: (r) => <span className="font-medium">{pList.find((p) => p.id === r.patient_id)?.full_name ?? "—"}</span> },
+        { label: "Visits:Texts:Doctor", render: (r) => dList.find((d) => d.id === r.doctor_id)?.name ?? "—" },
+        { label: "Visits:Texts:Service", render: (r) => name(services, r.service_id) },
+        { label: "Visits:Texts:Diagnosis", render: (r) => r.diagnosis },
+        { label: "Visits:Texts:Treatment", render: (r) => r.treatment },
+        { label: "Visits:Texts:Cost", render: (r) => money(r.cost) },
       ]}
     />
   );

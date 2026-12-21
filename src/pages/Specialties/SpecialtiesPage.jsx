@@ -8,7 +8,7 @@ import { useLocalization } from "@/context/LocalizationContext";
 const SIZE=10,EMPTY={title:"",description:"",price:"",duration:"00:30:00"};
 const field="h-10 w-full rounded-md border bg-background px-3 text-sm";
 export default function SpecialtiesPage(){
- const {localize,direction}=useLocalization();
+ const {localize,direction}=useLocalization("Specialties");
  const [items,setItems]=useState([]),[total,setTotal]=useState(0),[loading,setLoading]=useState(true),[sorting,setSorting]=useState("Title"),[page,setPage]=useState(0);
  const [dialog,setDialog]=useState(false),[editing,setEditing]=useState(null),[form,setForm]=useState(EMPTY),[saving,setSaving]=useState(false),[deleting,setDeleting]=useState(null);
  const load=useCallback(async()=>{setLoading(true);try{const r=await SpecialtyService.getList({sorting,skipCount:page*SIZE,maxResultCount:SIZE});setItems(r.items||[]);setTotal(r.totalCount||0);}catch(e){toast.error(e?.message||localize("Specialties:Texts:UnableToLoadSpecialties"));}finally{setLoading(false);}},[sorting,page,localize]);
