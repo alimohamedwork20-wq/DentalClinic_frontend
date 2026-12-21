@@ -27,7 +27,7 @@ export default function ServicesPage() {
         { label: "Services:Texts:Description", render: (r) => <span className="text-muted-foreground">{r.description}</span> },
         { label: "Services:Texts:Price", render: (r) => <span className="font-semibold text-primary">{money(r.price)}</span> },
         { label: "Services:Texts:Duration", render: (r) => `${r.duration_minutes} ${localize("Services:Texts:Minutes")}` },
-        { label: "Services:Texts:Status", render: (r) => (r.active ? "Services:Texts:Available" : "Services:Texts:Suspended") },
+        { label: "Services:Texts:Status", render: (r) => (r.active ? localize("Services:Texts:Available") : localize("Services:Texts:Suspended")) },
       ]}
     />
   );
