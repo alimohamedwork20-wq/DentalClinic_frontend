@@ -7,7 +7,7 @@ import { EMPTY_DOCTOR_FORM, type Doctor, type DoctorForm, type Specialty } from 
 const PAGE_SIZE = 10;
 
 export function useDoctors() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [items, setItems] = useState<Doctor[]>([]);
   const [specialties, setSpecialties] = useState<Specialty[]>([]);
   const [total, setTotal] = useState(0);
@@ -31,7 +31,7 @@ export function useDoctors() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("Doctors:Texts:UnableToLoadSpecialties", "تعذر تحميل التخصصات", "Unable to load specialties"));
     }
-  }, [t]);
+  }, [lang]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,7 +51,7 @@ export function useDoctors() {
     } finally {
       setLoading(false);
     }
-  }, [filter, specialtyId, gender, sorting, page, t]);
+  }, [filter, specialtyId, gender, sorting, page, lang]);
 
   useEffect(() => { void loadSpecialties(); }, [loadSpecialties]);
   useEffect(() => { void load(); }, [load]);
