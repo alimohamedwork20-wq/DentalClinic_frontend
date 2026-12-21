@@ -51,7 +51,7 @@ export default function DoctorsPage() {
       const r = await SpecialtyService.getList({ maxResultCount: 100, sorting: "Title" });
       setSpecialties(r.items || []);
     } catch (e) {
-      toast.error(e?.message || localize("تعذر تحميل التخصصات"));
+      toast.error(e?.message || localize("Doctors:Texts:UnableToLoadSpecialties"));
     }
   }, [localize]);
 
@@ -69,7 +69,7 @@ export default function DoctorsPage() {
       setItems(r.items || []);
       setTotal(r.totalCount || 0);
     } catch (e) {
-      toast.error(e?.message || localize("تعذر تحميل الأطباء"));
+      toast.error(e?.message || localize("Doctors:Texts:UnableToLoadDoctors"));
     } finally {
       setLoading(false);
     }
@@ -129,42 +129,42 @@ export default function DoctorsPage() {
         const created = await DoctorService.create(payload);
         const createdUserId = created?.userId || created?.doctor?.userId || created?.id;
         if (!createdUserId)
-          throw new Error(localize("تم إنشاء الطبيب لكن لم يصل معرّف المستخدم من الاستجابة."));
+          throw new Error(localize("Doctors:Texts:DoctorCreatedButUserIDWasNotReceivedFromTheResponse"));
         const tokenResult = await DoctorService.generateResetToken(createdUserId);
         if (!tokenResult?.userId || !tokenResult?.resetToken)
-          throw new Error(localize("تم إنشاء الطبيب لكن تعذر إنشاء رابط تعيين كلمة المرور."));
+          throw new Error(localize("Doctors:Texts:DoctorCreatedButFailedToCreatePasswordSetupLink"));
         const link = new URL(
           `/set-password/${encodeURIComponent(tokenResult.resetToken)}/${encodeURIComponent(tokenResult.userId)}`,
           window.location.origin,
         ).toString();
         setResetPasswordLink(link);
         setDialog(false);
-        toast.success(localize("تم إنشاء الطبيب بنجاح"));
+        toast.success(localize("Doctors:Texts:DoctorCreatedSuccessfully"));
         await load();
       } else {
         payload.userName = form.userName.trim() || null;
         payload.email = form.email.trim() || null;
         await DoctorService.update(editing.id, payload);
-        toast.success(localize("تم تعديل بيانات الطبيب"));
+        toast.success(localize("Doctors:Texts:DoctorSDataModified"));
         setDialog(false);
         await load();
       }
     } catch (e) {
-      toast.error(e?.message || localize("تعذر حفظ بيانات الطبيب"));
+      toast.error(e?.message || localize("Doctors:Texts:CouldNotSaveDoctorData"));
     } finally {
       setSaving(false);
     }
   };
   const remove = async (d) => {
-    if (!window.confirm(localize("هل أنت متأكد من حذف هذا الطبيب؟"))) return;
+    if (!window.confirm(localize("Doctors:Texts:AreYouSureYouWantToDeleteThisDoctor"))) return;
     setDeleting(d.id);
     try {
       await DoctorService.remove(d.id);
-      toast.success(localize("تم حذف الطبيب"));
+      toast.success(localize("Doctors:Texts:DoctorDeleted"));
       if (items.length === 1 && page > 0) setPage((v) => v - 1);
       else await load();
     } catch (e) {
-      toast.error(e?.message || localize("تعذر حذف الطبيب"));
+      toast.error(e?.message || localize("Doctors:Texts:CouldNotDeleteTheDoctor"));
     } finally {
       setDeleting(null);
     }
@@ -173,15 +173,15 @@ export default function DoctorsPage() {
     <div className="space-y-6" dir={direction}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{localize("إدارة الأطباء")}</h1>
+          <h1 className="text-2xl font-bold">{localize("Doctors:Texts:DoctorManagement")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {localize("إضافة وتعديل وحذف بيانات الأطباء.")}
+            {localize("Doctors:Texts:AddEditAndDeleteDoctorData")}
           </p>
         </div>
         <div className="flex gap-2">
           <Button onClick={() => open()}>
             <Plus className="ml-2 h-4 w-4" />
-            {localize("إضافة طبيب")}
+            {localize("Doctors:Texts:AddDoctor")}
           </Button>
           <Button
             variant="outline"
@@ -192,7 +192,7 @@ export default function DoctorsPage() {
             disabled={loading}
           >
             <RefreshCw className="ml-2 h-4 w-4" />
-            {localize("تحديث")}
+            {localize("Doctors:Texts:Update")}
           </Button>
         </div>
       </div>
@@ -202,7 +202,7 @@ export default function DoctorsPage() {
           <Input
             value={filter}
             onChange={update(setFilter)}
-            placeholder={localize("ابحث باسم الطبيب...")}
+            placeholder={localize("Doctors:Texts:SearchByDoctorName")}
             className="pr-9"
           />
         </div>
@@ -211,7 +211,7 @@ export default function DoctorsPage() {
           onChange={update(setSpecialtyId)}
           className={field + " w-auto min-w-44"}
         >
-          <option value="">{localize("كل التخصصات")}</option>
+          <option value="">{localize("Doctors:Texts:AllSpecialties")}</option>
           {specialties.map((s) => (
             <option key={s.id} value={s.id}>
               {s.title}
@@ -219,15 +219,15 @@ export default function DoctorsPage() {
           ))}
         </select>
         <select value={gender} onChange={update(setGender)} className={field + " w-auto"}>
-          <option value="">{localize("كل الأنواع")}</option>
-          <option value="1">{localize("ذكر")}</option>
-          <option value="2">{localize("أنثى")}</option>
+          <option value="">{localize("Doctors:Texts:AllTypes")}</option>
+          <option value="1">{localize("Doctors:Texts:Male")}</option>
+          <option value="2">{localize("Doctors:Texts:Female")}</option>
         </select>
         <select value={sorting} onChange={update(setSorting)} className={field + " w-auto"}>
-          <option value="FullName">{localize("الاسم تصاعدي")}</option>
-          <option value="FullName DESC">{localize("الاسم تنازلي")}</option>
-          <option value="CreationTime DESC">{localize("الأحدث أولاً")}</option>
-          <option value="CreationTime">{localize("الأقدم أولاً")}</option>
+          <option value="FullName">{localize("Doctors:Texts:NameAscending")}</option>
+          <option value="FullName DESC">{localize("Doctors:Texts:NameDescending")}</option>
+          <option value="CreationTime DESC">{localize("Doctors:Texts:NewestFirst")}</option>
+          <option value="CreationTime">{localize("Doctors:Texts:OldestFirst")}</option>
         </select>
       </div>
       <div className="overflow-hidden rounded-2xl border bg-card">
@@ -235,7 +235,7 @@ export default function DoctorsPage() {
           <table className="w-full text-sm">
             <thead className="bg-secondary/60">
               <tr>
-                {["اسم الطبيب", "التخصص", "رقم الهاتف", "النوع", "العمر", "الإجراءات"].map((x) => (
+                {["Doctors:Texts:DoctorName", "Doctors:Texts:Specialty", "Doctors:Texts:PhoneNumber", "Doctors:Texts:Type", "Doctors:Texts:Age", "Doctors:Texts:Procedures"].map((x) => (
                   <th key={x} className="px-4 py-3 text-right font-semibold">
                     {localize(x)}
                   </th>
@@ -246,13 +246,13 @@ export default function DoctorsPage() {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-muted-foreground">
-                    {localize("جارٍ تحميل البيانات...")}
+                    {localize("Doctors:Texts:LoadingData")}
                   </td>
                 </tr>
               ) : !items.length ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-muted-foreground">
-                    {localize("لا توجد نتائج مطابقة.")}
+                    {localize("Doctors:Texts:NoMatchingResults")}
                   </td>
                 </tr>
               ) : (
@@ -264,7 +264,7 @@ export default function DoctorsPage() {
                       {d.phoneNumber || "—"}
                     </td>
                     <td className="px-4 py-3">
-                      {d.gender === 1 ? localize("ذكر") : d.gender === 2 ? localize("أنثى") : "—"}
+                      {d.gender === 1 ? localize("Doctors:Texts:Male") : d.gender === 2 ? localize("Doctors:Texts:Female") : "—"}
                     </td>
                     <td className="px-4 py-3">{d.age || "—"}</td>
                     <td className="px-4 py-3">
@@ -291,7 +291,7 @@ export default function DoctorsPage() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          {localize("إجمالي النتائج")}: {total} · {localize("الصفحة")} {page + 1} {localize("من")}{" "}
+          {localize("Doctors:Texts:TotalResults")}: {total} · {localize("Doctors:Texts:Page")} {page + 1} {localize("Doctors:Texts:From")}{" "}
           {pages}
         </p>
         <div className="flex gap-2">
@@ -302,7 +302,7 @@ export default function DoctorsPage() {
             onClick={() => setPage((p) => p - 1)}
           >
             <ChevronRight className="ml-1 h-4 w-4" />
-            {localize("السابق")}
+            {localize("Doctors:Texts:Previous")}
           </Button>
           <Button
             variant="outline"
@@ -310,7 +310,7 @@ export default function DoctorsPage() {
             disabled={loading || page + 1 >= pages}
             onClick={() => setPage((p) => p + 1)}
           >
-            {localize("التالي")}
+            {localize("Doctors:Texts:Next")}
             <ChevronLeft className="mr-1 h-4 w-4" />
           </Button>
         </div>
@@ -334,7 +334,7 @@ export default function DoctorsPage() {
           >
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold">
-                {localize(editing ? "تعديل بيانات الطبيب" : "إضافة طبيب")}
+                {localize(editing ? "Doctors:Texts:EditDoctorData" : "Doctors:Texts:AddDoctor")}
               </h2>
               <button type="button" onClick={() => setDialog(false)}>
                 <X className="h-5 w-5" />
@@ -342,7 +342,7 @@ export default function DoctorsPage() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-1 text-sm">
-                {localize("الاسم الكامل")}
+                {localize("Doctors:Texts:FullName")}
                 <Input
                   required
                   value={form.fullName}
@@ -350,14 +350,14 @@ export default function DoctorsPage() {
                 />
               </label>
               <label className="space-y-1 text-sm">
-                {localize("رقم الهاتف")}
+                {localize("Doctors:Texts:PhoneNumber")}
                 <Input
                   value={form.phoneNumber}
                   onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
                 />
               </label>
               <label className="space-y-1 text-sm">
-                {localize("اسم المستخدم")}
+                {localize("Doctors:Texts:UserName")}
                 <Input
                   required={!editing}
                   value={form.userName}
@@ -365,7 +365,7 @@ export default function DoctorsPage() {
                 />
               </label>
               <label className="space-y-1 text-sm">
-                {localize("البريد الإلكتروني")}
+                {localize("Doctors:Texts:Email")}
                 <Input
                   type="email"
                   required={!editing}
@@ -374,7 +374,7 @@ export default function DoctorsPage() {
                 />
               </label>
               <label className="space-y-1 text-sm">
-                {localize("العمر")}
+                {localize("Doctors:Texts:Age")}
                 <Input
                   type="number"
                   min="1"
@@ -384,26 +384,26 @@ export default function DoctorsPage() {
                 />
               </label>
               <label className="space-y-1 text-sm">
-                {localize("النوع")}
+                {localize("Doctors:Texts:Type")}
                 <select
                   required
                   className={field}
                   value={form.gender}
                   onChange={(e) => setForm({ ...form, gender: e.target.value })}
                 >
-                  <option value="1">{localize("ذكر")}</option>
-                  <option value="2">{localize("أنثى")}</option>
+                  <option value="1">{localize("Doctors:Texts:Male")}</option>
+                  <option value="2">{localize("Doctors:Texts:Female")}</option>
                 </select>
               </label>
               <label className="space-y-1 text-sm">
-                {localize("التخصص")}
+                {localize("Doctors:Texts:Specialty")}
                 <select
                   required
                   className={field}
                   value={form.specialtyId}
                   onChange={(e) => setForm({ ...form, specialtyId: e.target.value })}
                 >
-                  <option value="">{localize("اختر التخصص")}</option>
+                  <option value="">{localize("Doctors:Texts:SelectTheSpecialty")}</option>
                   {specialties.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.title}
@@ -412,7 +412,7 @@ export default function DoctorsPage() {
                 </select>
               </label>
               <label className="space-y-1 text-sm sm:col-span-2">
-                {localize("نبذة تعريفية")}
+                {localize("Doctors:Texts:About")}
                 <textarea
                   rows={3}
                   className="w-full rounded-md border bg-background p-3 text-sm"
@@ -423,15 +423,15 @@ export default function DoctorsPage() {
             </div>
             {editing && (
               <p className="text-xs text-muted-foreground">
-                {localize("لا يتم تغيير بيانات تسجيل الدخول عند تعديل الطبيب من هذه الشاشة.")}
+                {localize("Doctors:Texts:ModifyingTheDoctorFromThisScreenDoesNotChangeTheLoginData")}
               </p>
             )}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setDialog(false)}>
-                {localize("إلغاء")}
+                {localize("Doctors:Texts:Cancel")}
               </Button>
               <Button type="submit" disabled={saving}>
-                {localize(saving ? "جارٍ الحفظ..." : "حفظ")}
+                {localize(saving ? "Doctors:Texts:Saving" : "Doctors:Texts:Save")}
               </Button>
             </div>
           </form>

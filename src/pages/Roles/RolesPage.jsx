@@ -44,7 +44,7 @@ export default function RolesPage() {
 
       setRoles(result.items ?? []);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : localize("تعذر تحميل الأدوار"));
+      toast.error(error instanceof Error ? error.message : localize("Roles:Texts:UnableToLoadRoles"));
     } finally {
       setLoading(false);
     }
@@ -75,7 +75,7 @@ export default function RolesPage() {
   // Save
   const save = async () => {
     if (!name.trim()) {
-      toast.error(localize("اسم الدور مطلوب"));
+      toast.error(localize("Roles:Texts:RoleNameIsRequired"));
       return;
     }
 
@@ -95,37 +95,37 @@ export default function RolesPage() {
 
       if (editing) {
         await RoleService.update(editing.id, payload);
-        toast.success(localize("تم تحديث الدور"));
+        toast.success(localize("Roles:Texts:TheRoleHasBeenUpdated"));
       } else {
         await RoleService.create(payload);
-        toast.success(localize("تم إنشاء الدور"));
+        toast.success(localize("Roles:Texts:TheRoleHasBeenCreated"));
       }
 
       setOpen(false);
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : localize("تعذر حفظ الدور"));
+      toast.error(error instanceof Error ? error.message : localize("Roles:Texts:UnableToSaveTheRole"));
     }
   };
 
   // Delete
   const remove = async (role) => {
     if (role.isStatic) {
-      toast.error(localize("لا يمكن حذف دور ثابت"));
+      toast.error(localize("Roles:Texts:AFixedRoleCannotBeDeleted"));
       return;
     }
 
-    if (!window.confirm(`${localize("هل تريد حذف الدور")} "${role.name}"؟`)) {
+    if (!window.confirm(`${localize("Roles:Texts:DoYouWantToDeleteTheRole")} "${role.name}"؟`)) {
       return;
     }
 
     try {
       await RoleService.remove(role.id);
 
-      toast.success(localize("تم حذف الدور"));
+      toast.success(localize("Roles:Texts:TheRoleHasBeenDeleted"));
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : localize("تعذر حذف الدور"));
+      toast.error(error instanceof Error ? error.message : localize("Roles:Texts:UnableToDeleteTheRole"));
     }
   };
 
@@ -134,23 +134,23 @@ export default function RolesPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{localize("إدارة الأدوار")}</h1>
+          <h1 className="text-2xl font-bold">{localize("Roles:Texts:RoleManagement")}</h1>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            {localize("إدارة أدوار المستخدمين من ABP Identity.")}
+            {localize("Roles:Texts:ManageUserRolesFromABPIdentity")}
           </p>
         </div>
 
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => void load()} disabled={loading}>
             <RefreshCw className="h-4 w-4" />
-            {localize("تحديث")}
+            {localize("Roles:Texts:Update")}
           </Button>
 
           {can(PERMISSIONS.Roles.Create) && (
             <Button onClick={startCreate}>
               <Plus className="h-4 w-4" />
-              {localize("إضافة دور")}
+              {localize("Roles:Texts:AddRole")}
             </Button>
           )}
         </div>
@@ -159,17 +159,17 @@ export default function RolesPage() {
       {/* Roles Table */}
       <div className="overflow-hidden rounded-2xl border bg-card">
         <div className="grid grid-cols-[1fr_auto_auto] gap-4 bg-secondary/60 px-5 py-3 text-sm font-semibold">
-          <span>{localize("اسم الدور")}</span>
-          <span>{localize("النوع")}</span>
-          <span>{localize("إجراءات")}</span>
+          <span>{localize("Roles:Texts:RoleName")}</span>
+          <span>{localize("Roles:Texts:Type")}</span>
+          <span>{localize("Roles:Texts:Procedures")}</span>
         </div>
 
         {loading ? (
           <p className="p-8 text-center text-muted-foreground">
-            {localize("جارٍ تحميل الأدوار...")}
+            {localize("Roles:Texts:LoadingRoles")}
           </p>
         ) : roles.length === 0 ? (
-          <p className="p-8 text-center text-muted-foreground">{localize("لا توجد أدوار.")}</p>
+          <p className="p-8 text-center text-muted-foreground">{localize("Roles:Texts:NoRoles")}</p>
         ) : (
           roles.map((role) => (
             <div
@@ -181,13 +181,13 @@ export default function RolesPage() {
                 <div className="font-semibold">{role.name}</div>
 
                 {role.isDefault && (
-                  <span className="text-xs text-primary">{localize("الدور الافتراضي")}</span>
+                  <span className="text-xs text-primary">{localize("Roles:Texts:DefaultRole")}</span>
                 )}
               </div>
 
               {/* Role Type */}
               <span className="text-muted-foreground">
-                {localize(role.isStatic ? "ثابت" : role.isPublic ? "عام" : "مخصص")}
+                {localize(role.isStatic ? "Roles:Texts:Fixed" : role.isPublic ? "Roles:Texts:General" : "Roles:Texts:Custom")}
               </span>
 
               {/* Actions */}
@@ -197,7 +197,7 @@ export default function RolesPage() {
                     size="icon"
                     variant="ghost"
                     onClick={() => startEdit(role)}
-                    aria-label={localize("تعديل")}
+                    aria-label={localize("Roles:Texts:Edit")}
                   >
                     <Pencil className="h-4 w-4" />
                   </Button>
@@ -209,7 +209,7 @@ export default function RolesPage() {
                     variant="ghost"
                     disabled={role.isStatic}
                     onClick={() => void remove(role)}
-                    aria-label={localize("حذف")}
+                    aria-label={localize("Roles:Texts:Delete")}
                   >
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
@@ -224,18 +224,18 @@ export default function RolesPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent dir={direction}>
           <DialogHeader>
-            <DialogTitle>{localize(editing ? "تعديل الدور" : "إضافة دور جديد")}</DialogTitle>
+            <DialogTitle>{localize(editing ? "Roles:Texts:EditRole" : "Roles:Texts:AddNewRole")}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4">
             {/* Name */}
             <div className="space-y-2">
-              <Label>{localize("اسم الدور")}</Label>
+              <Label>{localize("Roles:Texts:RoleName")}</Label>
 
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder={localize("مثال: Doctor")}
+                placeholder={localize("Roles:Texts:ExampleDoctor")}
               />
             </div>
 
@@ -246,7 +246,7 @@ export default function RolesPage() {
                 onCheckedChange={(value) => setIsDefault(value === true)}
               />
 
-              {localize("الدور الافتراضي للمستخدمين الجدد")}
+              {localize("Roles:Texts:DefaultRoleForNewUsers")}
             </label>
 
             {/* Public */}
@@ -256,13 +256,13 @@ export default function RolesPage() {
                 onCheckedChange={(value) => setIsPublic(value === true)}
               />
 
-              {localize("دور عام")}
+              {localize("Roles:Texts:GeneralRole")}
             </label>
           </div>
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              {localize("إلغاء")}
+              {localize("Roles:Texts:Cancel")}
             </Button>
 
             <Button
@@ -272,7 +272,7 @@ export default function RolesPage() {
                 (editing ? !can(PERMISSIONS.Roles.Update) : !can(PERMISSIONS.Roles.Create))
               }
             >
-              {localize("حفظ")}
+              {localize("Roles:Texts:Save")}
             </Button>
           </DialogFooter>
         </DialogContent>

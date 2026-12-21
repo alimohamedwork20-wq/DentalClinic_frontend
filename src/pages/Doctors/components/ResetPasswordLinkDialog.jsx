@@ -31,20 +31,20 @@ export default function ResetPasswordLinkDialog({ link, onClose }) {
           <div className="flex items-center gap-3">
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary"><Link2 className="h-5 w-5" /></span>
             <div>
-              <h2 id="reset-link-title" className="text-lg font-bold">{localize("رابط تعيين كلمة المرور")}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{localize("تم إنشاء حساب الطبيب. شارك الرابط معه ليتمكن من تعيين كلمة المرور.")}</p>
+              <h2 id="reset-link-title" className="text-lg font-bold">{localize("Doctors:Texts:PasswordSetLink")}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{localize("Doctors:Texts:DoctorAccountCreatedShareTheLinkWithThemSoTheyCanSetTheirPassword")}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label={localize("إغلاق")} className="rounded-md p-1 hover:bg-muted"><X className="h-5 w-5" /></button>
+          <button type="button" onClick={onClose} aria-label={localize("Doctors:Texts:Close")} className="rounded-md p-1 hover:bg-muted"><X className="h-5 w-5" /></button>
         </div>
         <div className="rounded-xl border bg-muted/40 p-3">
           <p className="break-all text-sm leading-6" dir="ltr">{link}</p>
         </div>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" onClick={onClose}>{localize("إغلاق")}</Button>
-          <Button type="button" onClick={copyLink}><Copy className="ml-2 h-4 w-4" />{copied ? <><Check className="ml-2 h-4 w-4" />{localize("تم النسخ")}</> : localize("نسخ الرابط")}</Button>
+          <Button type="button" variant="outline" onClick={onClose}>{localize("Doctors:Texts:Close")}</Button>
+          <Button type="button" onClick={copyLink}><Copy className="ml-2 h-4 w-4" />{copied ? <><Check className="ml-2 h-4 w-4" />{localize("Doctors:Texts:Copied")}</> : localize("Doctors:Texts:CopyLink")}</Button>
         </div>
-        <p className="text-xs text-muted-foreground">{localize("احتفظ بالرابط وشاركه مع الطبيب بشكل آمن. لا تشاركه في مكان عام.")}</p>
+        <p className="text-xs text-muted-foreground">{localize("Doctors:Texts:KeepTheLinkAndShareItSafelyWithTheDoctorDoNotShareItInPublicPlaces")}</p>
       </div>
     </div>
   );
