@@ -1,4 +1,4 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "https://localhost:44371").replace(/\/$/, "");
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:44371").replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(message, status, details) {
@@ -20,7 +20,8 @@ export async function apiRequest(path, options = {}) {
   const url = new URL(`${API_BASE_URL}${path}`, window.location.origin);
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
+      if (value !== undefined && value !== null && value !== "")
+        url.searchParams.set(key, String(value));
     });
   }
 

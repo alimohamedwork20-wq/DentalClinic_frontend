@@ -12,11 +12,5 @@ export const STATUS_STYLES: Record<string, string> = {
   cancelled: "bg-destructive/10 text-destructive border-destructive/30",
 };
 
-export const SOURCE_LABELS: Record<string, string> = {
-  staff: "العيادة",
-  portal: "بوابة المريض",
-  agent: "الوكيل الذكي",
-};
-
 export const money = (n: number | string | null | undefined) =>
   `${Number(n ?? 0).toLocaleString("ar-EG")} ر.س`;
