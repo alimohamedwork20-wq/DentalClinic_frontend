@@ -229,7 +229,7 @@ function AppContent() {
                     type="button"
                     onClick={() => navigate(item.id)}
                     className={cn(
-                      "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right text-sm transition-colors hover:bg-sidebar-accent",
+                      "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm transition-colors hover:bg-sidebar-accent",
                       (location.page === item.id ||
                         (location.page === "patientFile" && item.id === "patients")) &&
                         "bg-sidebar-primary font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary",
