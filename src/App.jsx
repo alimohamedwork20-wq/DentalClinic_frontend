@@ -58,32 +58,17 @@ const pages = {
 };
 
 const navigationItems = [
-  { id: "dashboard", label: "الرئيسية", icon: LayoutDashboard },
-  { id: "appointments", label: "المواعيد والحجوزات", icon: CalendarDays, requiredPolicy: null },
-  { id: "patients", label: "سجلات المرضى", icon: Users, requiredPolicy: PERMISSIONS.Patients.View },
-  { id: "visits", label: "سجل الزيارات", icon: ClipboardList, requiredPolicy: null },
-  { id: "services", label: "الخدمات والأسعار", icon: BadgeDollarSign, requiredPolicy: null },
-  { id: "doctors", label: "الأطباء", icon: Stethoscope, requiredPolicy: PERMISSIONS.Doctors.View },
-  {
-    id: "specialties",
-    label: "التخصصات",
-    icon: ClipboardList,
-    requiredPolicy: PERMISSIONS.Specialties.View,
-  },
-  { id: "patientPortal", label: "بوابة المريض", icon: Users },
-  { id: "doctorPortal", label: "بوابة الطبيب", icon: Stethoscope },
-  {
-    id: "roles",
-    label: "إدارة الأدوار",
-    icon: ShieldCheck,
-    requiredPolicy: PERMISSIONS.Roles.View,
-  },
-  {
-    id: "permissions",
-    label: "إدارة الصلاحيات",
-    icon: KeyRound,
-    requiredPolicy: PERMISSIONS.Permissions.View,
-  },
+  { id: "dashboard", label: "Auth:Navigation:Dashboard", icon: LayoutDashboard },
+  { id: "appointments", label: "Auth:Navigation:Appointments", icon: CalendarDays },
+  { id: "patients", label: "Auth:Navigation:Patients", icon: Users, requiredPolicy: PERMISSIONS.Patients.View },
+  { id: "visits", label: "Auth:Navigation:Visits", icon: ClipboardList },
+  { id: "services", label: "Auth:Navigation:Services", icon: BadgeDollarSign },
+  { id: "doctors", label: "Auth:Navigation:Doctors", icon: Stethoscope, requiredPolicy: PERMISSIONS.Doctors.View },
+  { id: "specialties", label: "Auth:Navigation:Specialties", icon: ClipboardList, requiredPolicy: PERMISSIONS.Specialties.View },
+  { id: "patientPortal", label: "Auth:Navigation:PatientPortal", icon: Users },
+  { id: "doctorPortal", label: "Auth:Navigation:DoctorPortal", icon: Stethoscope },
+  { id: "roles", label: "Auth:Navigation:Roles", icon: ShieldCheck, requiredPolicy: PERMISSIONS.Roles.View },
+  { id: "permissions", label: "Auth:Navigation:Permissions", icon: KeyRound, requiredPolicy: PERMISSIONS.Permissions.View },
 ];
 
 function LanguageButton() {
@@ -134,7 +119,8 @@ function AppContent() {
   };
   const [location, setLocation] = useState(readLocation);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { grantedPolicies, refreshConfiguration } = useLocalization();
+  const { grantedPolicies, refreshConfiguration, direction, localize } = useLocalization();
+  const isRtl = direction === "rtl";
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (location.page !== "setPassword") {
@@ -166,7 +152,7 @@ function AppContent() {
       toast.success("تم تسجيل الخروج بنجاح");
       navigate("auth");
     } catch (error) {
-      toast.error(error?.message || "تعذر تسجيل الخروج. حاول مرة أخرى.");
+      toast.error(error?.message || localize("Auth:Navigation:LogoutFailed"));
     }
   };
 
@@ -175,9 +161,9 @@ function AppContent() {
   const isPatientPortal = location.page === "patientPortal";
   const visibleNavigationItems = (
     isPatientPortal
-      ? [{ id: "patientPortal", label: "بوابة المريض", icon: Users, public: true }]
-      : navigationItems.filter((item) => item.id === "dashboard" || item.requiredPolicy)
-  ).filter((item) => item.public || item.id === "dashboard" || isGranted(item.requiredPolicy));
+      ? [{ id: "patientPortal", label: "Auth:Navigation:PatientPortal", icon: Users, public: true }]
+      : navigationItems
+  ).filter((item) => item.public || !item.requiredPolicy || isGranted(item.requiredPolicy));
   const pagePolicies = {
     patients: PERMISSIONS.Patients.View,
     patientFile: PERMISSIONS.Patients.View,
@@ -217,8 +203,9 @@ function AppContent() {
             )}
             <aside
               className={cn(
-                "fixed inset-y-0 right-0 z-40 flex w-64 flex-col bg-sidebar text-sidebar-foreground transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0",
-                mobileOpen ? "translate-x-0" : "translate-x-full",
+                "fixed inset-y-0 z-40 flex w-64 flex-col bg-sidebar text-sidebar-foreground transition-transform md:sticky md:inset-auto md:top-0 md:h-screen md:translate-x-0",
+                isRtl ? "right-0 md:right-auto" : "left-0 md:left-auto",
+                mobileOpen ? "translate-x-0" : isRtl ? "translate-x-full" : "-translate-x-full",
               )}
             >
               <div className="flex items-center justify-between gap-2 px-5 py-6">
@@ -226,12 +213,12 @@ function AppContent() {
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
                     <Sparkles className="h-5 w-5" />
                   </span>
-                  <LocalizedLabel value="عيادة الابتسامة" />
+                  <LocalizedLabel value="Auth:Navigation:ClinicName" />
                 </div>
                 <button
                   className="md:hidden"
                   onClick={() => setMobileOpen(false)}
-                  aria-label="إغلاق"
+                  aria-label={localize("Auth:Navigation:Close")}
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -255,10 +242,10 @@ function AppContent() {
               </nav>
               <div className="border-t border-sidebar-border p-4">
                 <div className="mb-1 text-sm font-semibold">
-                  <LocalizedLabel value={isPatientPortal ? "حساب المريض" : "مدير العيادة"} />
+                  <LocalizedLabel value={isPatientPortal ? "Auth:Navigation:PatientAccount" : "Auth:Navigation:ClinicManager"} />
                 </div>
                 <div className="mb-3 text-xs opacity-70">
-                  <LocalizedLabel value="وضع تجريبي — بيانات وهمية" />
+                  <LocalizedLabel value="Auth:Navigation:DemoMode" />
                 </div>
                 <button
                   type="button"
@@ -266,7 +253,7 @@ function AppContent() {
                   className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-sidebar-accent"
                 >
                   <LogOut className="h-4 w-4" />
-                  <LocalizedLabel value="تسجيل الخروج" />
+                  <LocalizedLabel value="Auth:Navigation:Logout" />
                 </button>
               </div>
             </aside>
@@ -276,12 +263,12 @@ function AppContent() {
                   <button
                     className="md:hidden"
                     onClick={() => setMobileOpen(true)}
-                    aria-label="القائمة"
+                    aria-label={localize("Auth:Navigation:OpenMenu")}
                   >
                     <Menu className="h-6 w-6" />
                   </button>
                   <span className="font-display font-bold md:hidden">
-                    <LocalizedLabel value="عيادة الابتسامة" />
+                    <LocalizedLabel value="Auth:Navigation:ClinicName" />
                   </span>
                 </div>
                 <LanguageButton />
@@ -294,7 +281,7 @@ function AppContent() {
                     role="alert"
                     className="rounded-xl border p-8 text-center text-muted-foreground"
                   >
-                    ليس لديك صلاحية الوصول إلى هذه الصفحة.
+                    {localize("Auth:Navigation:AccessDenied")}
                   </div>
                 )}
               </main>
