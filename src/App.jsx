@@ -28,7 +28,7 @@ import DashboardPage from "@/pages/Dashboard/DashboardPage";
 import AppointmentsPage from "@/pages/Appointments/AppointmentsPage";
 import PatientsPage from "@/pages/Patients/PatientsPage";
 import PatientFilePage from "@/pages/Patients/PatientFilePage";
-import DoctorsPage from "@/pages/Doctors/DoctorsPage";
+import DoctorsPage from "@/features/doctors/DoctorsPage";
 import SpecialtiesPage from "@/pages/Specialties/SpecialtiesPage";
 import ServicesPage from "@/pages/Services/ServicesPage";
 import VisitsPage from "@/pages/Visits/VisitsPage";
