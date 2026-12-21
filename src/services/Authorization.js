@@ -27,6 +27,7 @@ export const PERMISSIONS = Object.freeze({
   },
   Permissions: {
     View: "AbpIdentity.Roles.ManagePermissions",
+    Manage: "AbpIdentity.Roles.ManagePermissions",
   },
   Roles: {
     View: "AbpIdentity.Roles",

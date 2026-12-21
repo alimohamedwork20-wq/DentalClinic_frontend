@@ -1,6 +1,7 @@
 # Dental Clinic
 
 نظام عربي مبسط لإدارة عيادة الأسنان، ويشمل:
+
 - لوحة تحكم لمتابعة المواعيد.
 - إدارة ملفات المرضى.
 - إدارة الأطباء والخدمات والأسعار.
@@ -18,6 +19,8 @@ npm run dev
 
 ## الأوامر
 
+- `$env:OPENROUTER_API_KEY="YOUR_API_KEY"`: لعمل set ل api بتاع openRouter
+- `npm run localization:generate`: لتشغيل ملف ترجمه الصفحات
 - `npm run dev`: تشغيل بيئة التطوير.
 - `npm run build`: إنشاء نسخة الإنتاج.
 - `npm run lint`: فحص ESLint.
