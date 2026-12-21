@@ -115,7 +115,7 @@ export default function RolesPage() {
       return;
     }
 
-    if (!window.confirm(`${localize("Roles:Texts:DoYouWantToDeleteTheRole")} "${role.name}"؟`)) {
+    if (!window.confirm(`${localize("Roles:Texts:DoYouWantToDeleteTheRole")} "${role.name}"?`)) {
       return;
     }
 

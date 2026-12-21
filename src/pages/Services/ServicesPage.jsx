@@ -1,9 +1,11 @@
 import { CrudPage } from "@/components/shared/CrudPage";
 import { money } from "@/lib/labels";
+import { useLocalization } from "@/context/LocalizationContext";
 import CreateServiceModal from "@/pages/Services/CreateServiceModal";
 import EditServiceModal from "@/pages/Services/EditServiceModal";
 
 export default function ServicesPage() {
+  const { localize } = useLocalization("Services");
   return (
     <CrudPage
       CreateModal={CreateServiceModal}
@@ -24,7 +26,7 @@ export default function ServicesPage() {
         { label: "Services:Texts:Service", render: (r) => <span className="font-medium">{r.name}</span> },
         { label: "Services:Texts:Description", render: (r) => <span className="text-muted-foreground">{r.description}</span> },
         { label: "Services:Texts:Price", render: (r) => <span className="font-semibold text-primary">{money(r.price)}</span> },
-        { label: "Services:Texts:Duration", render: (r) => `${r.duration_minutes} دقيقة` },
+        { label: "Services:Texts:Duration", render: (r) => `${r.duration_minutes} ${localize("Services:Texts:Minutes")}` },
         { label: "Services:Texts:Status", render: (r) => (r.active ? "Services:Texts:Available" : "Services:Texts:Suspended") },
       ]}
     />
