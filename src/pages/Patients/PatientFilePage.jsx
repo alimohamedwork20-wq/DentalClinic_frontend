@@ -42,7 +42,7 @@ export default function PatientFilePage({ id }) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border bg-card p-6 shadow-sm">
-          <h2 className="mb-4 font-semibold">المواعيد ({appts.length})</h2>
+          <h2 className="mb-4 font-semibold">{localize("Patients:Texts:Appointments")} {appts.length})</h2>
           <div className="divide-y">
             {appts.map((a) => (
               <div key={a.id} className="flex items-center justify-between py-3 text-sm">
@@ -54,12 +54,12 @@ export default function PatientFilePage({ id }) {
           </div>
         </section>
         <section className="rounded-2xl border bg-card p-6 shadow-sm">
-          <h2 className="mb-4 font-semibold">الزيارات ({visits.length})</h2>
+          <h2 className="mb-4 font-semibold">{localize("Patients:Texts:Visits")} {visits.length})</h2>
           <div className="space-y-3">
             {visits.map((v) => (
               <div key={v.id} className="rounded-xl bg-muted/50 p-3 text-sm">
                 <div className="flex justify-between"><span className="font-medium">{v.diagnosis}</span><span className="text-xs text-muted-foreground" dir="ltr">{v.visit_date}</span></div>
-                <div className="mt-1 text-muted-foreground">العلاج: {v.treatment} • {nm(doctors, v.doctor_id)} • {money(v.cost)}</div>
+                <div className="mt-1 text-muted-foreground">{localize("Patients:Texts:Treatment")} {v.treatment} • {nm(doctors, v.doctor_id)} • {money(v.cost)}</div>
                 {v.notes && <div className="mt-1 text-xs">{v.notes}</div>}
               </div>
             ))}

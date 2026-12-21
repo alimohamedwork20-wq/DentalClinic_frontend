@@ -50,7 +50,7 @@ export default function AppointmentsPage() {
   const openNew = () => { setEditing(null); setForm({ appointment_date: today(), appointment_time: "10:00", status: "pending" }); setOpen(true); };
   const openEdit = (a) => { setEditing(a); setForm({ ...a }); setOpen(true); };
   const save = () => {
-    for (const f of fields) if (f.required && !form[f.name]) return void toast.error(`حقل "${f.label}" مطلوب`);
+    for (const f of fields) if (f.required && !form[f.name]) return void toast.error(localize("Appointments:Texts:FieldIsRequired").replace("{{0}}", f.label));
     if (editing) db.update("appointments", editing.id, form);
     else db.create("appointments", form);
     toast.success(localize("Appointments:Texts:TheSaveHasBeenCompleted"));
@@ -58,7 +58,7 @@ export default function AppointmentsPage() {
   };
   const setSt = (a, s) => {
     db.update("appointments", a.id, { status: s });
-    toast.success(`تم تغيير الحالة إلى: ${localize(({ pending: "Appointments:Texts:WaitingForConfirmation", confirmed: "Appointments:Texts:Confirmed", completed: "Appointments:Texts:Completed", cancelled: "Appointments:Texts:Cancelled" })[s] || "Appointments:Texts:Status")}`);
+    toast.success(localize("Appointments:Texts:TheStatusHasBeenChangedTo").replace("{{0}}", localize(({ pending: "Appointments:Texts:WaitingForConfirmation", confirmed: "Appointments:Texts:Confirmed", completed: "Appointments:Texts:Completed", cancelled: "Appointments:Texts:Cancelled" })[s] || "Appointments:Texts:Status")));
   };
 
   return (
@@ -98,7 +98,7 @@ export default function AppointmentsPage() {
                   <tr className="bg-primary/5">
                     <td colSpan={6} className="px-4 py-2 font-semibold text-primary">
                       {new Date(date + "T00:00").toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-                      <span className="mr-2 text-xs font-normal text-muted-foreground">({list.length} موعد)</span>
+                      <span className="mr-2 text-xs font-normal text-muted-foreground">({list.length} {localize("Appointments:Texts:Appointment")}</span>
                     </td>
                   </tr>
                   {list.map((a) => (
