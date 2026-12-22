@@ -12,19 +12,15 @@ import {
   Phone,
   Search,
   CalendarCheck2,
-  Mail,
-  Camera,
-  Pencil,
-  Save,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { db, useTable } from "@/lib/mock-db";
 import { StatusBadge } from "@/components/StatusBadge";
+import AccountProfileCard from "@/components/shared/AccountProfileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { STATUS_LABELS } from "@/lib/labels";
-import { compressProfileImage } from "@/lib/profile-image";
 import { useLocalization } from "@/context/LocalizationContext";
 
 const DOCTOR_ID = "d1";
@@ -45,16 +41,6 @@ export default function DoctorPortalPage() {
   const [tab, setTab] = useState("overview");
   const [status, setStatus] = useState("all");
   const [query, setQuery] = useState("");
-  const [editingProfile, setEditingProfile] = useState(false);
-
-  const [profileForm, setProfileForm] = useState({
-    name: "",
-    specialty: "",
-    phone: "",
-    email: "",
-    bio: "",
-    avatar_url: "",
-  });
 
   const doctors = useTable("doctors");
   const patients = useTable("patients");
@@ -115,62 +101,6 @@ export default function DoctorPortalPage() {
 
   const serviceName = (id) =>
     services.find((s) => s.id === id)?.name ?? localize("DoctorPortal:Texts:ServiceNotDefined");
-
-  const startProfileEdit = () => {
-    if (!doctor) return;
-
-    setProfileForm({
-      name: doctor.name || "",
-      specialty: doctor.specialty || "",
-      phone: doctor.phone || "",
-      email: doctor.email || "",
-      bio: doctor.bio || "",
-      avatar_url: doctor.avatar_url || "",
-    });
-
-    setEditingProfile(true);
-  };
-
-  const saveProfile = () => {
-    if (!doctor) return;
-
-    if (!profileForm.name.trim() || !profileForm.phone.trim()) {
-      toast.error(localize("DoctorPortal:Texts:NameAndPhoneNumberAreRequired"));
-      return;
-    }
-
-    db.update("doctors", doctorId, {
-      name: profileForm.name.trim(),
-      specialty: profileForm.specialty.trim(),
-      phone: profileForm.phone.trim(),
-      email: profileForm.email.trim(),
-      bio: profileForm.bio.trim(),
-      avatar_url: profileForm.avatar_url,
-    });
-
-    setEditingProfile(false);
-
-    toast.success(localize("DoctorPortal:Texts:TheProfessionalFileHasBeenSaved"));
-  };
-
-  const handleAvatarChange = async (event) => {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    try {
-      const avatar_url = await compressProfileImage(file);
-
-      setProfileForm((current) => ({
-        ...current,
-        avatar_url,
-      }));
-    } catch (error) {
-      toast.error(error.message || localize("DoctorPortal:Texts:UnableToUploadTheImage"));
-    }
-
-    event.target.value = "";
-  };
 
   const filtered = mine.filter(
     (a) =>
@@ -482,188 +412,41 @@ export default function DoctorPortalPage() {
 
       {/* Profile */}
       {tab === "profile" && (
-        <section className="max-w-3xl rounded-2xl border bg-card p-5 shadow-sm sm:p-7">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-primary/10 text-primary">
-                {(editingProfile ? profileForm.avatar_url : doctor.avatar_url) ? (
-                  <img
-                    src={editingProfile ? profileForm.avatar_url : doctor.avatar_url}
-                    alt={localize("DoctorPortal:Texts:DoctorSPersonalPhoto")}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <Stethoscope className="h-9 w-9" />
-                )}
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold">{doctor.name}</h2>
-
-                <p className="text-sm text-muted-foreground">
-                  {localize("DoctorPortal:Texts:DoctorSProfile")}
-                </p>
-              </div>
-            </div>
-
-            {!editingProfile ? (
-              <Button onClick={startProfileEdit}>
-                <Pencil className="ml-2 h-4 w-4" />
-                {localize("DoctorPortal:Texts:EditFile")}
-              </Button>
-            ) : (
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setEditingProfile(false)}>
-                  {localize("DoctorPortal:Texts:Cancel")}
-                </Button>
-
-                <Button onClick={saveProfile}>
-                  <Save className="ml-1 h-4 w-4" />
-                  {localize("DoctorPortal:Texts:SaveChanges")}
-                </Button>
-              </div>
-            )}
-          </div>
-
-          {editingProfile ? (
-            <>
-              <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-secondary/50 p-4">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border bg-card px-4 py-2 text-sm font-medium hover:bg-muted">
-                  <Camera className="h-4 w-4 text-primary" />
-
-                  {localize("DoctorPortal:Texts:SelectProfilePicture")}
-
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleAvatarChange}
-                  />
-                </label>
-
-                <span className="text-xs text-muted-foreground">
-                  {localize(
-                    "DoctorPortal:Texts:JPGPNGOrWebPMaximum5MBTheImageWillBeResizedAutomatically",
-                  )}
-                </span>
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field label={localize("DoctorPortal:Texts:FullName")}>
-                  <Input
-                    value={profileForm.name}
-                    onChange={(e) =>
-                      setProfileForm({
-                        ...profileForm,
-                        name: e.target.value,
-                      })
-                    }
-                  />
-                </Field>
-
-                <Field label={localize("DoctorPortal:Texts:Specialty")}>
-                  <Input
-                    value={profileForm.specialty}
-                    onChange={(e) =>
-                      setProfileForm({
-                        ...profileForm,
-                        specialty: e.target.value,
-                      })
-                    }
-                  />
-                </Field>
-
-                <Field label={localize("DoctorPortal:Texts:PhoneNumber")}>
-                  <Input
-                    value={profileForm.phone}
-                    onChange={(e) =>
-                      setProfileForm({
-                        ...profileForm,
-                        phone: e.target.value,
-                      })
-                    }
-                  />
-                </Field>
-
-                <Field label={localize("DoctorPortal:Texts:Email")}>
-                  <Input
-                    type="email"
-                    value={profileForm.email}
-                    onChange={(e) =>
-                      setProfileForm({
-                        ...profileForm,
-                        email: e.target.value,
-                      })
-                    }
-                  />
-                </Field>
-
-                <div className="sm:col-span-2">
-                  <Field label={localize("DoctorPortal:Texts:ProfessionalSummary")}>
-                    <textarea
-                      rows={4}
-                      value={profileForm.bio}
-                      onChange={(e) =>
-                        setProfileForm({
-                          ...profileForm,
-                          bio: e.target.value,
-                        })
-                      }
-                      placeholder={localize(
-                        "DoctorPortal:Texts:WriteABriefAboutYourExpertiseAndFieldsOfWork",
-                      )}
-                      className="w-full rounded-xl border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
-                    />
-                  </Field>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Info
-                icon={Stethoscope}
-                label={localize("DoctorPortal:Texts:Specialty")}
-                value={doctor.specialty || localize("DoctorPortal:Texts:NotSpecified")}
-              />
-
-              <Info
-                icon={Phone}
-                label={localize("DoctorPortal:Texts:ContactNumber")}
-                value={doctor.phone || localize("DoctorPortal:Texts:NotRegistered")}
-              />
-
-              <Info
-                icon={Mail}
-                label={localize("DoctorPortal:Texts:Email")}
-                value={doctor.email || localize("DoctorPortal:Texts:NotRegistered")}
-              />
-
-              <Info
-                icon={CalendarDays}
-                label={localize("DoctorPortal:Texts:AccountStatus")}
-                value={
-                  doctor.active
-                    ? localize("DoctorPortal:Texts:Active")
-                    : localize("DoctorPortal:Texts:Inactive")
-                }
-              />
-
-              <div className="sm:col-span-2">
-                <Info
-                  icon={UserRound}
-                  label={localize("DoctorPortal:Texts:ProfessionalSummary")}
-                  value={doctor.bio || localize("DoctorPortal:Texts:NoOverviewHasBeenAddedYet")}
-                />
-              </div>
-            </div>
-          )}
-
-          <p className="mt-6 rounded-xl bg-secondary/60 p-3 text-xs leading-6 text-muted-foreground">
-            {localize(
-              "DoctorPortal:Texts:YouCanEditYourProfessionalDetailsAndProfilePictureThisDataWillBeSyncedWithYourAccountWhenTheBackendIsConnected",
-            )}
-          </p>
-        </section>
+        <AccountProfileCard
+          subtitleKey="DoctorPortal:Texts:DoctorSProfile"
+          subtitleFallback="الملف الشخصي للطبيب"
+          fallbackName={doctor.name}
+          avatarUrl={doctor.avatar_url}
+          AvatarIcon={Stethoscope}
+          readOnlyFields={[
+            {
+              icon: Stethoscope,
+              label: localize("DoctorPortal:Texts:Specialty", "التخصص"),
+              value: doctor.specialty || localize("DoctorPortal:Texts:NotSpecified", "غير محدد"),
+            },
+            {
+              icon: Check,
+              label: localize("DoctorPortal:Texts:AccountStatus", "حالة الحساب"),
+              value: doctor.active
+                ? localize("DoctorPortal:Texts:Active", "نشط")
+                : localize("DoctorPortal:Texts:Inactive", "غير نشط"),
+            },
+            {
+              icon: UserRound,
+              label: localize("DoctorPortal:Texts:ProfessionalSummary", "النبذة المهنية"),
+              value:
+                doctor.bio ||
+                localize("DoctorPortal:Texts:NoOverviewHasBeenAddedYet", "لم تُضف نبذة بعد"),
+              wide: true,
+            },
+          ]}
+          readOnlyTitleKey="DoctorPortal:Texts:ClinicFileData"
+          readOnlyTitleFallback="بيانات من ملف الطبيب"
+          readOnlyHintKey="DoctorPortal:Texts:ClinicFileDataHint"
+          readOnlyHintFallback="التخصص والنبذة المهنية تُدار من العيادة ولا يمكن تعديلها من هنا. إذا كنت تحتاج إلى تغييرها فتواصل مع الإدارة."
+          noteKey="DoctorPortal:Texts:AccountProfileNote"
+          noteFallback="تعديل الملف من هنا يغيّر بيانات حسابك: الاسم والبريد الإلكتروني ورقم الهاتف. التخصص والنبذة المهنية والصورة الشخصية تُدار من إدارة العيادة."
+        />
       )}
     </div>
   );
@@ -751,22 +534,6 @@ function Field({ label, children }) {
       {label}
       {children}
     </label>
-  );
-}
-
-// Information Item
-function Info({ icon: Icon, label, value }) {
-  return (
-    <div className="flex items-start gap-3">
-      <span className="rounded-lg bg-secondary p-2 text-primary">
-        <Icon className="h-4 w-4" />
-      </span>
-
-      <div>
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-1 text-sm font-medium">{value}</p>
-      </div>
-    </div>
   );
 }
 
