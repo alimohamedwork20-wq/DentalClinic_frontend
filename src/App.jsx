@@ -229,7 +229,7 @@ function AppContent() {
       sessionStorage.removeItem("dental-clinic-location");
 
       toast.success("تم تسجيل الخروج بنجاح");
-      navigate("auth");
+      navigate("landing");
     } catch (error) {
       toast.error(error?.message || localize("Auth:Navigation:LogoutFailed"));
     }
@@ -290,7 +290,7 @@ function AppContent() {
       <NavigationContext.Provider value={{ ...location, navigate }}>
         <Toaster position="top-center" richColors />
 
-        {!isPanel && (
+        {!isPanel && location.page !== "landing" && (
           <div className="fixed left-4 top-4 z-50">
             <LanguageButton />
           </div>
