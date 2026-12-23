@@ -82,20 +82,15 @@ const navigationItems = [
     icon: ClipboardList,
   },
   {
-    id: "services",
-    label: "Auth:Navigation:Services",
-    icon: BadgeDollarSign,
-  },
-  {
     id: "doctors",
     label: "Auth:Navigation:Doctors",
     icon: Stethoscope,
     requiredPolicy: PERMISSIONS.Doctors.View,
   },
   {
-    id: "specialties",
-    label: "Auth:Navigation:Specialties",
-    icon: ClipboardList,
+    id: "services",
+    label: "Auth:Navigation:Services",
+    icon: BadgeDollarSign,
     requiredPolicy: PERMISSIONS.Specialties.View,
   },
   {
@@ -272,7 +267,7 @@ function AppContent() {
     patients: PERMISSIONS.Patients.View,
     patientFile: PERMISSIONS.Patients.View,
     doctors: PERMISSIONS.Doctors.View,
-    specialties: PERMISSIONS.Specialties.View,
+    services: PERMISSIONS.Specialties.View,
     roles: PERMISSIONS.Roles.View,
     permissions: PERMISSIONS.Permissions.View,
   };
