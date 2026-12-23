@@ -7,23 +7,17 @@ import {
   ClipboardList,
   Plus,
   ArrowUpLeft,
-  Phone,
-  Mail,
   MapPin,
   HeartPulse,
-  Camera,
-  Pencil,
-  Save,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { db, useTable } from "@/lib/mock-db";
 import { StatusBadge } from "@/components/StatusBadge";
+import AccountProfileCard from "@/components/shared/AccountProfileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { money } from "@/lib/labels";
-import { compressProfileImage } from "@/lib/profile-image";
 import { useLocalization } from "@/context/LocalizationContext";
 
 const PATIENT_ID = "p1";
@@ -76,7 +70,6 @@ export default function PatientPortalPage() {
 
   const [tab, setTab] = useState("overview");
   const [filter, setFilter] = useState("all");
-  const [editingProfile, setEditingProfile] = useState(false);
 
   const [form, setForm] = useState({
     doctor_id: "",
@@ -86,15 +79,12 @@ export default function PatientPortalPage() {
     notes: "",
   });
 
-  const [profileForm, setProfileForm] = useState({
-    full_name: "",
-    phone: "",
-    email: "",
-    gender: "",
-    birth_date: "",
-    address: "",
-    avatar_url: "",
-  });
+  const genderLabel = (value) =>
+    value === "ذكر" || value === "Male"
+      ? localize("PatientPortal:Texts:Male", "ذكر")
+      : value === "أنثى" || value === "Female"
+        ? localize("PatientPortal:Texts:Female", "أنثى")
+        : value || localize("PatientPortal:Texts:NotSpecified", "غير محدد");
 
   const mine = useMemo(
     () =>
@@ -126,64 +116,6 @@ export default function PatientPortalPage() {
   const serviceName = (id) =>
     services.find((service) => service.id === id)?.name ??
     localize("PatientPortal:Texts:ServiceNotDefined");
-
-  const startProfileEdit = () => {
-    if (!patient) return;
-
-    setProfileForm({
-      full_name: patient.full_name || "",
-      phone: patient.phone || "",
-      email: patient.email || "",
-      gender: patient.gender || "",
-      birth_date: patient.birth_date || "",
-      address: patient.address || "",
-      avatar_url: patient.avatar_url || "",
-    });
-
-    setEditingProfile(true);
-  };
-
-  const saveProfile = () => {
-    if (!patient) return;
-
-    if (!profileForm.full_name.trim() || !profileForm.phone.trim()) {
-      toast.error(localize("PatientPortal:Texts:NameAndPhoneNumberAreRequired"));
-      return;
-    }
-
-    db.update("patients", patientId, {
-      full_name: profileForm.full_name.trim(),
-      phone: profileForm.phone.trim(),
-      email: profileForm.email.trim(),
-      gender: profileForm.gender,
-      birth_date: profileForm.birth_date,
-      address: profileForm.address.trim(),
-      avatar_url: profileForm.avatar_url,
-    });
-
-    setEditingProfile(false);
-
-    toast.success(localize("PatientPortal:Texts:YourPersonalDataHasBeenSaved"));
-  };
-
-  const handleAvatarChange = async (event) => {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    try {
-      const avatarUrl = await compressProfileImage(file);
-
-      setProfileForm((current) => ({
-        ...current,
-        avatar_url: avatarUrl,
-      }));
-    } catch (error) {
-      toast.error(error.message || localize("PatientPortal:Texts:UnableToUploadTheImage"));
-    }
-
-    event.target.value = "";
-  };
 
   const book = () => {
     if (!form.service_id || !form.appointment_date || !form.appointment_time) {
@@ -525,202 +457,45 @@ export default function PatientPortalPage() {
       )}
 
       {tab === "profile" && (
-        <section className="max-w-3xl rounded-2xl border bg-card p-5 shadow-sm sm:p-7">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-primary/10 text-primary">
-                {(editingProfile ? profileForm.avatar_url : patient.avatar_url) ? (
-                  <img
-                    src={editingProfile ? profileForm.avatar_url : patient.avatar_url}
-                    alt={localize("PatientPortal:Texts:PatientSPersonalPhoto")}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <UserRound className="h-9 w-9" />
-                )}
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold">{patient.full_name}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {localize("PatientPortal:Texts:PatientProfile")}
-                </p>
-              </div>
-            </div>
-
-            {!editingProfile ? (
-              <Button onClick={startProfileEdit}>
-                <Pencil className="ml-2 h-4 w-4" />
-                {localize("PatientPortal:Texts:EditFile")}
-              </Button>
-            ) : (
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setEditingProfile(false)}>
-                  <X className="ml-1 h-4 w-4" />
-                  {localize("PatientPortal:Texts:Cancel")}
-                </Button>
-
-                <Button onClick={saveProfile}>
-                  <Save className="ml-1 h-4 w-4" />
-                  {localize("PatientPortal:Texts:SaveChanges")}
-                </Button>
-              </div>
-            )}
-          </div>
-
-          {editingProfile ? (
-            <>
-              <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-secondary/50 p-4">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border bg-card px-4 py-2 text-sm font-medium hover:bg-muted">
-                  <Camera className="h-4 w-4 text-primary" />
-                  {localize("PatientPortal:Texts:SelectProfilePicture")}
-
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleAvatarChange}
-                  />
-                </label>
-
-                <span className="text-xs text-muted-foreground">
-                  {localize(
-                    "PatientPortal:Texts:JPGPNGOrWebPMaximum5MBTheImageWillBeResizedAutomatically",
-                  )}
-                </span>
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field label={localize("PatientPortal:Texts:FullName")}>
-                  <Input
-                    value={profileForm.full_name}
-                    onChange={(event) =>
-                      setProfileForm({
-                        ...profileForm,
-                        full_name: event.target.value,
-                      })
-                    }
-                  />
-                </Field>
-
-                <Field label={localize("PatientPortal:Texts:PhoneNumber")}>
-                  <Input
-                    value={profileForm.phone}
-                    onChange={(event) =>
-                      setProfileForm({
-                        ...profileForm,
-                        phone: event.target.value,
-                      })
-                    }
-                  />
-                </Field>
-
-                <Field label={localize("PatientPortal:Texts:Email")}>
-                  <Input
-                    type="email"
-                    value={profileForm.email}
-                    onChange={(event) =>
-                      setProfileForm({
-                        ...profileForm,
-                        email: event.target.value,
-                      })
-                    }
-                  />
-                </Field>
-
-                <Field label={localize("PatientPortal:Texts:Type")}>
-                  <select
-                    value={profileForm.gender}
-                    onChange={(event) =>
-                      setProfileForm({
-                        ...profileForm,
-                        gender: event.target.value,
-                      })
-                    }
-                    className="h-10 w-full rounded-xl border bg-background px-3 text-sm"
-                  >
-                    <option value="">{localize("PatientPortal:Texts:NotSpecified")}</option>
-                    <option value="Male">{localize("PatientPortal:Texts:Male")}</option>
-                    <option value="Female">{localize("PatientPortal:Texts:Female")}</option>
-                  </select>
-                </Field>
-
-                <Field label={localize("PatientPortal:Texts:DateOfBirth")}>
-                  <Input
-                    type="date"
-                    value={profileForm.birth_date}
-                    onChange={(event) =>
-                      setProfileForm({
-                        ...profileForm,
-                        birth_date: event.target.value,
-                      })
-                    }
-                  />
-                </Field>
-
-                <Field label={localize("PatientPortal:Texts:Address")}>
-                  <Input
-                    value={profileForm.address}
-                    onChange={(event) =>
-                      setProfileForm({
-                        ...profileForm,
-                        address: event.target.value,
-                      })
-                    }
-                  />
-                </Field>
-              </div>
-            </>
-          ) : (
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Info
-                icon={Phone}
-                label={localize("PatientPortal:Texts:PhoneNumber")}
-                value={patient.phone}
-              />
-
-              <Info
-                icon={Mail}
-                label={localize("PatientPortal:Texts:Email")}
-                value={patient.email || localize("PatientPortal:Texts:NotRegistered")}
-              />
-
-              <Info
-                icon={UserRound}
-                label={localize("PatientPortal:Texts:Type")}
-                value={
-                  patient.gender
-                    ? localize(`PatientPortal:Texts:${patient.gender}`)
-                    : localize("PatientPortal:Texts:NotSpecified")
-                }
-              />
-
-              <Info
-                icon={CalendarDays}
-                label={localize("PatientPortal:Texts:DateOfBirth")}
-                value={patient.birth_date || localize("PatientPortal:Texts:NotRegistered")}
-              />
-
-              <Info
-                icon={MapPin}
-                label={localize("PatientPortal:Texts:Address")}
-                value={patient.address || localize("PatientPortal:Texts:NotRegistered")}
-              />
-
-              <Info
-                icon={HeartPulse}
-                label={localize("PatientPortal:Texts:MedicalNotes")}
-                value={patient.medical_notes || localize("PatientPortal:Texts:NoNotesRecorded")}
-              />
-            </div>
-          )}
-
-          <p className="mt-6 rounded-xl bg-secondary/60 p-3 text-xs leading-6 text-muted-foreground">
-            {localize(
-              "PatientPortal:Texts:YouCanEditContactDetailsAndProfilePictureMedicalNotesRemainInTheMedicalRecordAndAreManagedByTheClinic",
-            )}
-          </p>
-        </section>
+        <AccountProfileCard
+          subtitleKey="PatientPortal:Texts:PatientProfile"
+          subtitleFallback="الملف الشخصي للمريض"
+          fallbackName={patient.full_name}
+          avatarUrl={patient.avatar_url}
+          AvatarIcon={UserRound}
+          readOnlyFields={[
+            {
+              icon: UserRound,
+              label: localize("PatientPortal:Texts:Type", "النوع"),
+              value: genderLabel(patient.gender),
+            },
+            {
+              icon: CalendarDays,
+              label: localize("PatientPortal:Texts:DateOfBirth", "تاريخ الميلاد"),
+              value:
+                patient.birth_date || localize("PatientPortal:Texts:NotRegistered", "غير مسجل"),
+            },
+            {
+              icon: MapPin,
+              label: localize("PatientPortal:Texts:Address", "العنوان"),
+              value: patient.address || localize("PatientPortal:Texts:NotRegistered", "غير مسجل"),
+            },
+            {
+              icon: HeartPulse,
+              label: localize("PatientPortal:Texts:MedicalNotes", "الملاحظات الطبية"),
+              value:
+                patient.medical_notes ||
+                localize("PatientPortal:Texts:NoNotesRecorded", "لا توجد ملاحظات"),
+              wide: true,
+            },
+          ]}
+          readOnlyTitleKey="PatientPortal:Texts:ClinicFileData"
+          readOnlyTitleFallback="بيانات من ملف العيادة"
+          readOnlyHintKey="PatientPortal:Texts:ClinicFileDataHint"
+          readOnlyHintFallback="هذه البيانات تُدار من العيادة ولا يمكن تعديلها من هنا. إذا كان فيها خطأ فتواصل مع الاستقبال."
+          noteKey="PatientPortal:Texts:AccountProfileNote"
+          noteFallback="تعديل الملف من هنا يغيّر بيانات حسابك: الاسم والبريد الإلكتروني ورقم الهاتف. الصورة الشخصية والنوع وتاريخ الميلاد والعنوان والملاحظات الطبية تُدار من العيادة."
+        />
       )}
     </div>
   );
@@ -754,21 +529,6 @@ function Field({ label, children }) {
       {label}
       {children}
     </label>
-  );
-}
-
-function Info({ icon: Icon, label, value }) {
-  return (
-    <div className="flex items-start gap-3">
-      <span className="rounded-lg bg-secondary p-2 text-primary">
-        <Icon className="h-4 w-4" />
-      </span>
-
-      <div>
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-1 text-sm font-medium">{value}</p>
-      </div>
-    </div>
   );
 }
 
