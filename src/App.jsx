@@ -32,7 +32,6 @@ import PatientsPage from "@/pages/Patients/PatientsPage";
 import PatientFilePage from "@/pages/Patients/PatientFilePage";
 import DoctorsPage from "@/pages/Doctors/DoctorsPage";
 import SpecialtiesPage from "@/pages/Specialties/SpecialtiesPage";
-import ServicesPage from "@/pages/Services/ServicesPage";
 import VisitsPage from "@/pages/Visits/VisitsPage";
 import PatientPortalPage from "@/pages/PatientPortal/PatientPortalPage";
 import DoctorPortalPage from "@/pages/DoctorPortal/DoctorPortalPage";
@@ -50,7 +49,6 @@ const pages = {
   patientFile: PatientFilePage,
   doctors: DoctorsPage,
   specialties: SpecialtiesPage,
-  services: ServicesPage,
   visits: VisitsPage,
   patientPortal: PatientPortalPage,
   doctorPortal: DoctorPortalPage,
@@ -63,55 +61,65 @@ const navigationItems = [
   {
     id: "dashboard",
     label: "Auth:Navigation:Dashboard",
+    fallback: "لوحة التحكم",
     icon: LayoutDashboard,
   },
   {
     id: "appointments",
     label: "Auth:Navigation:Appointments",
+    fallback: "المواعيد",
     icon: CalendarDays,
   },
   {
     id: "patients",
     label: "Auth:Navigation:Patients",
+    fallback: "المرضى",
     icon: Users,
     requiredPolicy: PERMISSIONS.Patients.View,
   },
   {
     id: "visits",
     label: "Auth:Navigation:Visits",
+    fallback: "الزيارات",
     icon: ClipboardList,
   },
   {
     id: "doctors",
     label: "Auth:Navigation:Doctors",
+    fallback: "الأطباء",
     icon: Stethoscope,
     requiredPolicy: PERMISSIONS.Doctors.View,
   },
   {
-    id: "services",
-    label: "Auth:Navigation:Services",
+    id: "specialties",
+    label: "Auth:Navigation:Specialties",
+    fallback: "التخصصات",
     icon: BadgeDollarSign,
     requiredPolicy: PERMISSIONS.Specialties.View,
   },
   {
     id: "patientPortal",
     label: "Auth:Navigation:PatientPortal",
+    fallback: "بوابة المريض",
     icon: Users,
   },
   {
     id: "doctorPortal",
     label: "Auth:Navigation:DoctorPortal",
+    fallback: "بوابة الطبيب",
     icon: Stethoscope,
   },
   {
     id: "roles",
     label: "Auth:Navigation:Roles",
+    fallback: "الأدوار",
     icon: ShieldCheck,
     requiredPolicy: PERMISSIONS.Roles.View,
   },
   {
     id: "permissions",
     label: "Auth:Navigation:Permissions",
+    fallback: "الصلاحيات",
     icon: KeyRound,
     requiredPolicy: PERMISSIONS.Permissions.View,
   },
@@ -133,9 +141,9 @@ function LanguageButton() {
   );
 }
 
-function LocalizedLabel({ value }) {
+function LocalizedLabel({ value, fallback }) {
   const { localize } = useLocalization();
-  return localize(value);
+  return localize(value, fallback);
 }
 
 function AppContent() {
@@ -267,12 +275,12 @@ function AppContent() {
     patients: PERMISSIONS.Patients.View,
     patientFile: PERMISSIONS.Patients.View,
     doctors: PERMISSIONS.Doctors.View,
-    services: PERMISSIONS.Specialties.View,
+    specialties: PERMISSIONS.Specialties.View,
     roles: PERMISSIONS.Roles.View,
     permissions: PERMISSIONS.Permissions.View,
   };
 
-  const publicPages = new Set(["dashboard", "patientPortal", "doctorPortal"]);
+  const publicPages = new Set(["dashboard", "appointments", "visits", "patientPortal", "doctorPortal"]);
 
   const requiredPagePolicy = pagePolicies[location.page];
 
@@ -319,7 +327,7 @@ function AppContent() {
                     <Sparkles className="h-5 w-5" />
                   </span>
 
-                  <LocalizedLabel value="Auth:Navigation:ClinicName" />
+                  <LocalizedLabel value="Auth:Navigation:ClinicName" fallback="عيادة الابتسامة" />
                 </div>
 
                 <button
@@ -345,7 +353,7 @@ function AppContent() {
                     )}
                   >
                     <item.icon className="h-5 w-5" />
-                    <LocalizedLabel value={item.label} />
+                    <LocalizedLabel value={item.label} fallback={item.fallback} />
                   </button>
                 ))}
               </nav>
@@ -360,11 +368,14 @@ function AppContent() {
                           ? "Auth:Navigation:DoctorAccount"
                           : "Auth:Navigation:ClinicManager"
                     }
+                    fallback={
+                      isPatientPortal ? "حساب المريض" : isDoctorPortal ? "حساب الطبيب" : "مدير العيادة"
+                    }
                   />
                 </div>
 
                 <div className="mb-3 text-xs opacity-70">
-                  <LocalizedLabel value="Auth:Navigation:DemoMode" />
+                  <LocalizedLabel value="Auth:Navigation:DemoMode" fallback="وضع تجريبي" />
                 </div>
 
                 <button
@@ -373,7 +384,7 @@ function AppContent() {
                   className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-sidebar-accent"
                 >
                   <LogOut className="h-4 w-4" />
-                  <LocalizedLabel value="Auth:Navigation:Logout" />
+                  <LocalizedLabel value="Auth:Navigation:Logout" fallback="تسجيل الخروج" />
                 </button>
               </div>
             </aside>
@@ -390,7 +401,7 @@ function AppContent() {
                   </button>
 
                   <span className="font-display font-bold md:hidden">
-                    <LocalizedLabel value="Auth:Navigation:ClinicName" />
+                    <LocalizedLabel value="Auth:Navigation:ClinicName" fallback="عيادة الابتسامة" />
                   </span>
                 </div>
 
@@ -405,7 +416,7 @@ function AppContent() {
                     role="alert"
                     className="rounded-xl border p-8 text-center text-muted-foreground"
                   >
-                    {localize("Auth:Navigation:AccessDenied")}
+                    {localize("Auth:Navigation:AccessDenied", "لا تملك صلاحية الوصول لهذه الصفحة")}
                   </div>
                 )}
               </main>

@@ -1,7 +1,7 @@
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { FieldInput } from "@/components/shared/CrudPage";
+import { FieldInput } from "@/components/shared/FormField";
 import { useLocalization } from "@/context/LocalizationContext";
 
 export default function AppointmentFormModal({ title, open, onOpenChange, fields, form, setForm, onSave }) {

@@ -12,15 +12,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { db, useTable } from "@/lib/mock-db";
+import { useClinicData } from "@/hooks/useClinicData";
 import { StatusBadge } from "@/components/StatusBadge";
+import BackendPendingNotice from "@/components/shared/BackendPendingNotice";
 import AccountProfileCard from "@/components/shared/AccountProfileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { money } from "@/lib/labels";
 import { useLocalization } from "@/context/LocalizationContext";
-
-const PATIENT_ID = "p1";
 
 const today = () => {
   const date = new Date();
@@ -33,7 +32,7 @@ const today = () => {
 };
 
 export default function PatientPortalPage() {
-  const { localize } = useLocalization("PatientPortal");
+  const { localize, configuration } = useLocalization("PatientPortal");
 
   const TABS = [
     {
@@ -58,15 +57,19 @@ export default function PatientPortalPage() {
     },
   ];
 
-  const patients = useTable("patients");
-  const doctors = useTable("doctors");
-  const services = useTable("services");
-  const appointments = useTable("appointments");
-  const visits = useTable("visits");
+  const { patients, doctors, specialties, loading } = useClinicData();
 
-  const patient = patients.find((item) => item.id === PATIENT_ID) ?? patients[0];
+  // Appointments and visits have no backend endpoint yet (no Appointment or
+  // Visit entity in DentalClinic_backend), so they stay empty until it exists.
+  const appointments = [];
+  const visits = [];
 
-  const patientId = patient?.id ?? PATIENT_ID;
+  const currentUserId = configuration?.currentUser?.id;
+
+  const patient =
+    patients.find((item) => item.user_id === currentUserId) ?? patients[0] ?? null;
+
+  const patientId = patient?.id ?? null;
 
   const [tab, setTab] = useState("overview");
   const [filter, setFilter] = useState("all");
@@ -80,11 +83,11 @@ export default function PatientPortalPage() {
   });
 
   const genderLabel = (value) =>
-    value === "ذكر" || value === "Male"
+    value === 1 || value === "ذكر" || value === "Male"
       ? localize("PatientPortal:Texts:Male", "ذكر")
-      : value === "أنثى" || value === "Female"
+      : value === 2 || value === "أنثى" || value === "Female"
         ? localize("PatientPortal:Texts:Female", "أنثى")
-        : value || localize("PatientPortal:Texts:NotSpecified", "غير محدد");
+        : localize("PatientPortal:Texts:NotSpecified", "غير محدد");
 
   const mine = useMemo(
     () =>
@@ -113,8 +116,8 @@ export default function PatientPortalPage() {
     doctors.find((doctor) => doctor.id === id)?.name ??
     localize("PatientPortal:Texts:TheDoctorWillBeAssigned");
 
-  const serviceName = (id) =>
-    services.find((service) => service.id === id)?.name ??
+  const specialtyName = (id) =>
+    specialties.find((specialty) => specialty.id === id)?.name ??
     localize("PatientPortal:Texts:ServiceNotDefined");
 
   const book = () => {
@@ -128,28 +131,11 @@ export default function PatientPortalPage() {
       return;
     }
 
-    db.create("appointments", {
-      patient_id: patientId,
-      doctor_id: form.doctor_id || undefined,
-      service_id: form.service_id,
-      appointment_date: form.appointment_date,
-      appointment_time: form.appointment_time,
-      status: "pending",
-      notes: form.notes,
-    });
-
-    setForm({
-      doctor_id: "",
-      service_id: "",
-      appointment_date: today(),
-      appointment_time: "10:00",
-      notes: "",
-    });
-
-    setTab("appointments");
-
-    toast.success(
-      localize("PatientPortal:Texts:TheBookingRequestHasBeenSentAwaitingClinicConfirmation"),
+    toast.warning(
+      localize(
+        "PatientPortal:Texts:BookingPendingEndpoint",
+        "الحجز لسه مش مربوط بالباك إند: مفيش Appointment entity ولا endpoint، فمفيش أي حجز اتحفظ.",
+      ),
     );
   };
 
@@ -160,7 +146,12 @@ export default function PatientPortalPage() {
   if (!patient) {
     return (
       <div className="rounded-2xl border bg-card p-8 text-center text-muted-foreground">
-        {localize("PatientPortal:Texts:NoDemoPatientDataToDisplayThePortal")}
+        {loading
+          ? localize("PatientPortal:Texts:Loading", "جارٍ تحميل البيانات...")
+          : localize(
+              "PatientPortal:Texts:NoPatientFileLinked",
+              "مفيش ملف مريض مربوط بالحساب ده. سجّل المريض من شاشة المرضى الأول.",
+            )}
       </div>
     );
   }
@@ -187,6 +178,18 @@ export default function PatientPortalPage() {
           {localize("PatientPortal:Texts:BookANewAppointment")}
         </Button>
       </div>
+
+      <BackendPendingNotice
+        title={localize(
+          "PatientPortal:Texts:AppointmentsPendingTitle",
+          "المواعيد والزيارات بانتظار endpoints في الباك إند",
+        )}
+        message={localize(
+          "PatientPortal:Texts:AppointmentsPendingBody",
+          "بوابة المريض بتقرأ بيانات المرضى والأطباء والتخصصات من الـ API الحقيقي. الحجز وقائمة المواعيد والزيارات لسه فاضيين لأن DentalClinic_backend فيه Patients و Doctors و Specialties بس.",
+        )}
+        endpoints={["GET/POST /api/app/appointment", "GET /api/app/visit?PatientId="]}
+      />
 
       <div className="flex flex-wrap gap-2 rounded-2xl border bg-card p-2">
         {TABS.map((item) => (
@@ -259,7 +262,7 @@ export default function PatientPortalPage() {
               <AppointmentCard
                 appointment={upcoming[0]}
                 doctor={doctorName(upcoming[0].doctor_id)}
-                service={serviceName(upcoming[0].service_id)}
+                service={specialtyName(upcoming[0].service_id)}
               />
             ) : (
               <Empty
@@ -284,7 +287,7 @@ export default function PatientPortalPage() {
                     className="flex flex-wrap items-center justify-between gap-3 py-3"
                   >
                     <div>
-                      <p className="font-medium">{serviceName(visit.service_id)}</p>
+                      <p className="font-medium">{specialtyName(visit.specialty_id)}</p>
 
                       <p className="text-xs text-muted-foreground">
                         {visit.diagnosis || localize("PatientPortal:Texts:NoDiagnosisRecorded")}
@@ -346,7 +349,7 @@ export default function PatientPortalPage() {
                   key={appointment.id}
                   appointment={appointment}
                   doctor={doctorName(appointment.doctor_id)}
-                  service={serviceName(appointment.service_id)}
+                  service={specialtyName(appointment.specialty_id)}
                 />
               ))}
             </div>
@@ -386,13 +389,11 @@ export default function PatientPortalPage() {
               >
                 <option value="">{localize("PatientPortal:Texts:SelectService")}</option>
 
-                {services
-                  .filter((service) => service.active)
-                  .map((service) => (
-                    <option key={service.id} value={service.id}>
-                      {service.name} — {money(service.price)}
-                    </option>
-                  ))}
+                {specialties.map((specialty) => (
+                  <option key={specialty.id} value={specialty.id}>
+                    {specialty.name} — {money(specialty.price)}
+                  </option>
+                ))}
               </select>
             </Field>
 
@@ -404,13 +405,11 @@ export default function PatientPortalPage() {
               >
                 <option value="">{localize("PatientPortal:Texts:AvailableDoctor")}</option>
 
-                {doctors
-                  .filter((doctor) => doctor.active)
-                  .map((doctor) => (
-                    <option key={doctor.id} value={doctor.id}>
-                      {doctor.name} — {doctor.specialty}
-                    </option>
-                  ))}
+                {doctors.map((doctor) => (
+                  <option key={doctor.id} value={doctor.id}>
+                    {doctor.name} — {doctor.specialty}
+                  </option>
+                ))}
               </select>
             </Field>
 

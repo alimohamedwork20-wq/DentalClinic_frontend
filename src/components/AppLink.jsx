@@ -8,7 +8,7 @@ const routes = {
   "/appointments": "appointments",
   "/patients": "patients",
   "/doctors": "doctors",
-  "/services": "services",
+  "/specialties": "specialties",
   "/visits": "visits",
 };
 

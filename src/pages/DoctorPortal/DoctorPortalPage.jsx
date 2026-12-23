@@ -15,15 +15,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { db, useTable } from "@/lib/mock-db";
+import { useClinicData } from "@/hooks/useClinicData";
 import { StatusBadge } from "@/components/StatusBadge";
+import BackendPendingNotice from "@/components/shared/BackendPendingNotice";
 import AccountProfileCard from "@/components/shared/AccountProfileCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { STATUS_LABELS } from "@/lib/labels";
 import { useLocalization } from "@/context/LocalizationContext";
-
-const DOCTOR_ID = "d1";
 
 const today = () => {
   const d = new Date();
@@ -36,19 +35,22 @@ const today = () => {
 };
 
 export default function DoctorPortalPage() {
-  const { localize } = useLocalization("DoctorPortal");
+  const { localize, configuration } = useLocalization("DoctorPortal");
 
   const [tab, setTab] = useState("overview");
   const [status, setStatus] = useState("all");
   const [query, setQuery] = useState("");
 
-  const doctors = useTable("doctors");
-  const patients = useTable("patients");
-  const services = useTable("services");
-  const appointments = useTable("appointments");
+  const { patients, doctors, specialties, loading } = useClinicData();
 
-  const doctor = doctors.find((d) => d.id === DOCTOR_ID) ?? doctors[0];
-  const doctorId = doctor?.id ?? DOCTOR_ID;
+  // Appointments have no backend endpoint yet (no Appointment entity in
+  // DentalClinic_backend), so the schedule stays empty until it exists.
+  const appointments = [];
+
+  const currentUserId = configuration?.currentUser?.id;
+
+  const doctor = doctors.find((d) => d.user_id === currentUserId) ?? doctors[0] ?? null;
+  const doctorId = doctor?.id ?? null;
 
   // يجب تعريف TABS هنا لأننا نستخدم localize
   const TABS = [
@@ -99,32 +101,33 @@ export default function DoctorPortalPage() {
 
   const patientPhone = (id) => patients.find((p) => p.id === id)?.phone ?? "—";
 
-  const serviceName = (id) =>
-    services.find((s) => s.id === id)?.name ?? localize("DoctorPortal:Texts:ServiceNotDefined");
+  const specialtyName = (id) =>
+    specialties.find((specialty) => specialty.id === id)?.name ??
+    localize("DoctorPortal:Texts:ServiceNotDefined");
 
   const filtered = mine.filter(
     (a) =>
       (status === "all" || a.status === status) && patientName(a.patient_id).includes(query.trim()),
   );
 
-  const changeStatus = (appointment, next) => {
-    db.update("appointments", appointment.id, {
-      status: next,
-    });
-
-    toast.success(
-      next === "confirmed"
-        ? localize("DoctorPortal:Texts:TheBookingHasBeenConfirmed")
-        : next === "cancelled"
-          ? localize("DoctorPortal:Texts:BookingHasBeenRejected")
-          : localize("DoctorPortal:Texts:TheAppointmentStatusHasBeenUpdated"),
+  const changeStatus = () => {
+    toast.warning(
+      localize(
+        "DoctorPortal:Texts:StatusPendingEndpoint",
+        "تغيير حالة الموعد لسه مش مربوط بالباك إند: مفيش Appointment endpoint، فمفيش أي تغيير اتحفظ.",
+      ),
     );
   };
 
   if (!doctor) {
     return (
       <div className="rounded-2xl border bg-card p-8 text-center text-muted-foreground">
-        {localize("DoctorPortal:Texts:NoDemoDoctorDataToDisplayThePortal")}
+        {loading
+          ? localize("DoctorPortal:Texts:Loading", "جارٍ تحميل البيانات...")
+          : localize(
+              "DoctorPortal:Texts:NoDoctorFileLinked",
+              "مفيش ملف طبيب مربوط بالحساب ده. سجّل الطبيب من شاشة الأطباء الأول.",
+            )}
       </div>
     );
   }
@@ -152,6 +155,18 @@ export default function DoctorPortalPage() {
           {doctor.specialty || localize("DoctorPortal:Texts:Doctor")}
         </div>
       </div>
+
+      <BackendPendingNotice
+        title={localize(
+          "DoctorPortal:Texts:AppointmentsPendingTitle",
+          "جدول المواعيد بانتظار endpoint في الباك إند",
+        )}
+        message={localize(
+          "DoctorPortal:Texts:AppointmentsPendingBody",
+          "بوابة الطبيب بتقرأ بيانات المرضى والأطباء والتخصصات من الـ API الحقيقي. المواعيد لسه فاضية لأن DentalClinic_backend فيه Patients و Doctors و Specialties بس.",
+        )}
+        endpoints={["GET /api/app/appointment?DoctorId=&Date=", "PUT /api/app/appointment/{id}/status"]}
+      />
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 rounded-2xl border bg-card p-2">
@@ -236,7 +251,7 @@ export default function DoctorPortalPage() {
                     appointment={a}
                     patient={patientName(a.patient_id)}
                     phone={patientPhone(a.patient_id)}
-                    service={serviceName(a.service_id)}
+                    service={specialtyName(a.service_id)}
                     onStatus={changeStatus}
                   />
                 ))}
@@ -268,7 +283,7 @@ export default function DoctorPortalPage() {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{patientName(a.patient_id)}</p>
 
-                      <p className="text-xs text-muted-foreground">{serviceName(a.service_id)}</p>
+                      <p className="text-xs text-muted-foreground">{specialtyName(a.service_id)}</p>
                     </div>
 
                     <StatusBadge status={a.status} />
@@ -330,7 +345,7 @@ export default function DoctorPortalPage() {
                   appointment={a}
                   patient={patientName(a.patient_id)}
                   phone={patientPhone(a.patient_id)}
-                  service={serviceName(a.service_id)}
+                  service={specialtyName(a.service_id)}
                   onStatus={changeStatus}
                 />
               ))}
@@ -390,7 +405,7 @@ export default function DoctorPortalPage() {
 
                         <td className="px-4 py-3 font-medium">{patientName(a.patient_id)}</td>
 
-                        <td className="px-4 py-3">{serviceName(a.service_id)}</td>
+                        <td className="px-4 py-3">{specialtyName(a.service_id)}</td>
 
                         <td className="px-4 py-3">
                           <StatusBadge status={a.status} />
@@ -478,7 +493,7 @@ function Stat({ icon: Icon, label, value, tone }) {
 // Appointment Row
 function AppointmentRow({ appointment: a, patient, phone, service, onStatus }) {
   // AppointmentRow Component يحتاج localize الخاص به
-  const { localize } = useLocalization("DoctorPortal");
+  const { localize, configuration } = useLocalization("DoctorPortal");
 
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border p-4">

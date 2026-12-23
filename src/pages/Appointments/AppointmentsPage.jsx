@@ -1,10 +1,10 @@
 import { Fragment, useMemo, useState } from "react";
-import { Plus, Pencil, Trash2, Check, X, CheckCheck } from "lucide-react";
+import { Plus, Pencil, Trash2, Check, X, CheckCheck, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
-import { db, useTable } from "@/lib/mock-db";
-import { useOptions } from "@/components/shared/CrudPage";
+import { useClinicData } from "@/hooks/useClinicData";
 import { StatusBadge } from "@/components/StatusBadge";
+import BackendPendingNotice from "@/components/shared/BackendPendingNotice";
 import { Button } from "@/components/ui/button";
 import { STATUS_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -13,20 +13,38 @@ import CreateAppointmentModal from "@/pages/Appointments/CreateAppointmentModal"
 import EditAppointmentModal from "@/pages/Appointments/EditAppointmentModal";
 import { useLocalization } from "@/context/LocalizationContext";
 
+// DentalClinic_backend has no Appointment entity and no appointments endpoint
+// yet, so there is nothing to list or to save. The page keeps its UI and reads
+// the real patients / doctors / specialties from the API; listing and saving
+// stay blocked and say why. Flip this to true and swap `appointments` for the
+// API call once the endpoint exists. Nothing is stored in the browser.
+const APPOINTMENTS_ENDPOINT_READY = false;
+
+const ENDPOINTS = [
+  "Appointment entity + IAppointmentAppService",
+  "GET  /api/app/appointment?FromDate=&ToDate=&Status=",
+  "POST /api/app/appointment",
+  "PUT  /api/app/appointment/{id}",
+  "PUT  /api/app/appointment/{id}/status",
+];
+
 export default function AppointmentsPage() {
   const { localize } = useLocalization("Appointments");
+  const { patients, doctors, specialties, loading, errors, reload } = useClinicData();
 
   const RANGES = [
-    { v: "today", l: localize("Appointments:Texts:Day") },
-    { v: "upcoming", l: localize("Appointments:Texts:Upcoming") },
-    { v: "past", l: localize("Appointments:Texts:Previous") },
-    { v: "all", l: localize("Appointments:Texts:All") },
+    { v: "today", l: localize("Appointments:Texts:Day", "اليوم") },
+    { v: "upcoming", l: localize("Appointments:Texts:Upcoming", "القادمة") },
+    { v: "past", l: localize("Appointments:Texts:Previous", "السابقة") },
+    { v: "all", l: localize("Appointments:Texts:All", "الكل") },
   ];
 
-  const appts = useTable("appointments");
-  const patients = useOptions("patients");
-  const doctors = useOptions("doctors");
-  const services = useOptions("services");
+  // No endpoint yet: always empty, never fake rows.
+  const appointments = useMemo(() => [], []);
+
+  const patientOptions = patients.map((p) => ({ value: p.id, label: p.full_name }));
+  const doctorOptions = doctors.map((d) => ({ value: d.id, label: d.name }));
+  const specialtyOptions = specialties.map((s) => ({ value: s.id, label: s.name }));
 
   const [range, setRange] = useState("upcoming");
   const [status, setStatus] = useState("");
@@ -41,7 +59,7 @@ export default function AppointmentsPage() {
   const groups = useMemo(() => {
     const currentDate = today();
 
-    const list = appts
+    const list = appointments
       .filter((appointment) =>
         range === "today"
           ? appointment.appointment_date === currentDate
@@ -72,31 +90,31 @@ export default function AppointmentsPage() {
     });
 
     return [...groupedAppointments.entries()];
-  }, [appts, range, status]);
+  }, [appointments, range, status]);
 
   const fields = [
     {
       name: "patient_id",
-      label: localize("Appointments:Texts:Patient"),
+      label: localize("Appointments:Texts:Patient", "المريض"),
       type: "select",
-      options: patients,
+      options: patientOptions,
       required: true,
     },
     {
-      name: "service_id",
-      label: localize("Appointments:Texts:Service"),
+      name: "specialty_id",
+      label: localize("Appointments:Texts:Service", "الخدمة"),
       type: "select",
-      options: services,
+      options: specialtyOptions,
     },
     {
       name: "doctor_id",
-      label: localize("Appointments:Texts:Doctor"),
+      label: localize("Appointments:Texts:Doctor", "الطبيب"),
       type: "select",
-      options: doctors,
+      options: doctorOptions,
     },
     {
       name: "status",
-      label: localize("Appointments:Texts:Status"),
+      label: localize("Appointments:Texts:Status", "الحالة"),
       type: "select",
       options: Object.entries(STATUS_LABELS).map(([value, label]) => ({
         value,
@@ -105,19 +123,19 @@ export default function AppointmentsPage() {
     },
     {
       name: "appointment_date",
-      label: localize("Appointments:Texts:Date"),
+      label: localize("Appointments:Texts:Date", "التاريخ"),
       type: "date",
       required: true,
     },
     {
       name: "appointment_time",
-      label: localize("Appointments:Texts:Time"),
+      label: localize("Appointments:Texts:Time", "الوقت"),
       type: "time",
       required: true,
     },
     {
       name: "notes",
-      label: localize("Appointments:Texts:Notes"),
+      label: localize("Appointments:Texts:Notes", "ملاحظات"),
       type: "textarea",
     },
   ];
@@ -138,44 +156,27 @@ export default function AppointmentsPage() {
     setOpen(true);
   };
 
+  const pendingMessage = () =>
+    localize(
+      "Appointments:Texts:PendingEndpointMessage",
+      "المواعيد لسه مش مربوطة بالباك إند: مفيش Appointment entity ولا endpoint في DentalClinic_backend، فالحفظ ملغي ومفيش أي بيانات اتحفظت.",
+    );
+
   const save = () => {
     for (const field of fields) {
       if (field.required && !form[field.name]) {
-        toast.error(localize("Appointments:Texts:FieldIsRequired").replace("{{0}}", field.label));
+        toast.error(localize("Appointments:Texts:FieldIsRequired", 'حقل "{{0}}" مطلوب').replace("{{0}}", field.label));
         return;
       }
     }
 
-    if (editing) {
-      db.update("appointments", editing.id, form);
-    } else {
-      db.create("appointments", form);
-    }
-
-    toast.success(localize("Appointments:Texts:TheSaveHasBeenCompleted"));
+    toast.warning(pendingMessage());
 
     setOpen(false);
   };
 
-  const setSt = (appointment, newStatus) => {
-    db.update("appointments", appointment.id, {
-      status: newStatus,
-    });
-
-    const statusKey =
-      {
-        pending: "Appointments:Texts:WaitingForConfirmation",
-        confirmed: "Appointments:Texts:Confirmed",
-        completed: "Appointments:Texts:Completed",
-        cancelled: "Appointments:Texts:Cancelled",
-      }[newStatus] || "Appointments:Texts:Status";
-
-    toast.success(
-      localize("Appointments:Texts:TheStatusHasBeenChangedTo").replace(
-        "{{0}}",
-        localize(statusKey),
-      ),
-    );
+  const setSt = () => {
+    toast.warning(pendingMessage());
   };
 
   return (
@@ -183,19 +184,61 @@ export default function AppointmentsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">
-            {localize("Appointments:Texts:AppointmentsAndBookings")}
+            {localize("Appointments:Texts:AppointmentsAndBookings", "المواعيد والحجوزات")}
           </h1>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            {localize("Appointments:Texts:ScheduleOrganizedByDateAndTime")}
+            {localize(
+              "Appointments:Texts:ScheduleOrganizedByDateAndTime",
+              "جدول منظم حسب التاريخ والوقت",
+            )}
           </p>
         </div>
 
-        <Button onClick={openNew}>
-          <Plus className="h-4 w-4" />
-          {localize("Appointments:Texts:BookAppointment")}
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => void reload()} disabled={loading}>
+            <RefreshCw className="ml-2 h-4 w-4" />
+            {localize("Appointments:Texts:Update", "تحديث")}
+          </Button>
+
+          <Button onClick={openNew}>
+            <Plus className="h-4 w-4" />
+            {localize("Appointments:Texts:BookAppointment", "حجز موعد")}
+          </Button>
+        </div>
       </div>
+
+      <BackendPendingNotice
+        title={localize(
+          "Appointments:Texts:PendingEndpointTitle",
+          "جدول المواعيد بانتظار endpoint في الباك إند",
+        )}
+        message={localize(
+          "Appointments:Texts:PendingEndpointBody",
+          "القوائم جوه الفورم (المرضى، الأطباء، التخصصات) جاية من الـ API الحقيقي. الجدول فاضي لأن مفيش Appointment في DentalClinic_backend، والحفظ أو تغيير الحالة مش هيخزن أي حاجة لحد ما الـ endpoint يبقى موجود.",
+        )}
+        endpoints={ENDPOINTS}
+      />
+
+      {errors.length > 0 && (
+        <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
+          <p className="font-semibold text-destructive">
+            {localize("Appointments:Texts:UnableToLoadLookups", "تعذر تحميل بيانات المرضى أو الأطباء")}
+          </p>
+
+          <ul className="mt-1 space-y-1 text-muted-foreground">
+            {errors.map((error) => (
+              <li key={error.resource}>
+                <span dir="ltr" className="font-mono text-xs">
+                  {error.resource}
+                </span>
+                {" — "}
+                {error.message}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex rounded-xl border bg-card p-1">
@@ -220,7 +263,7 @@ export default function AppointmentsPage() {
           onChange={(event) => setStatus(event.target.value)}
           className="h-9 rounded-xl border bg-card px-3 text-sm"
         >
-          <option value="">{localize("Appointments:Texts:AllStatuses")}</option>
+          <option value="">{localize("Appointments:Texts:AllStatuses", "كل الحالات")}</option>
 
           {Object.entries(STATUS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
@@ -236,12 +279,12 @@ export default function AppointmentsPage() {
             <thead className="bg-secondary/60 text-secondary-foreground">
               <tr>
                 {[
-                  localize("Appointments:Texts:Time"),
-                  localize("Appointments:Texts:Patient"),
-                  localize("Appointments:Texts:Service"),
-                  localize("Appointments:Texts:Doctor"),
-                  localize("Appointments:Texts:Status"),
-                  localize("Appointments:Texts:Procedures"),
+                  localize("Appointments:Texts:Time", "الوقت"),
+                  localize("Appointments:Texts:Patient", "المريض"),
+                  localize("Appointments:Texts:Service", "الخدمة"),
+                  localize("Appointments:Texts:Doctor", "الطبيب"),
+                  localize("Appointments:Texts:Status", "الحالة"),
+                  localize("Appointments:Texts:Procedures", "إجراءات"),
                 ].map((heading) => (
                   <th key={heading} className="px-4 py-3 text-right font-semibold">
                     {heading}
@@ -251,12 +294,23 @@ export default function AppointmentsPage() {
             </thead>
 
             <tbody>
-              {groups.length === 0 && (
+              {loading ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-muted-foreground">
-                    {localize("Appointments:Texts:NoAppointments")}
+                    {localize("Appointments:Texts:Loading", "جارِ التحميل...")}
                   </td>
                 </tr>
+              ) : (
+                groups.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="p-8 text-center text-muted-foreground">
+                      {localize(
+                        "Appointments:Texts:NoAppointments",
+                        "لا توجد مواعيد — الجدول هيتملى أول ما endpoint المواعيد يبقى موجود",
+                      )}
+                    </td>
+                  </tr>
+                )
               )}
 
               {groups.map(([date, appointments]) => (
@@ -271,7 +325,7 @@ export default function AppointmentsPage() {
                       })}
 
                       <span className="mr-2 text-xs font-normal text-muted-foreground">
-                        ({appointments.length} {localize("Appointments:Texts:Appointment")})
+                        ({appointments.length} {localize("Appointments:Texts:Appointment", "موعد")})
                       </span>
                     </td>
                   </tr>
@@ -283,12 +337,14 @@ export default function AppointmentsPage() {
                       </td>
 
                       <td className="px-4 py-3 font-medium">
-                        {lbl(patients, appointment.patient_id)}
+                        {lbl(patientOptions, appointment.patient_id)}
                       </td>
 
-                      <td className="px-4 py-3">{lbl(services, appointment.service_id)}</td>
+                      <td className="px-4 py-3">
+                        {lbl(specialtyOptions, appointment.specialty_id)}
+                      </td>
 
-                      <td className="px-4 py-3">{lbl(doctors, appointment.doctor_id)}</td>
+                      <td className="px-4 py-3">{lbl(doctorOptions, appointment.doctor_id)}</td>
 
                       <td className="px-4 py-3">
                         <StatusBadge status={appointment.status} />
@@ -300,7 +356,7 @@ export default function AppointmentsPage() {
                             <Button
                               size="icon"
                               variant="ghost"
-                              title={localize("Appointments:Texts:Confirmation")}
+                              title={localize("Appointments:Texts:Confirmation", "تأكيد")}
                               onClick={() => setSt(appointment, "confirmed")}
                             >
                               <Check className="h-4 w-4 text-success" />
@@ -311,7 +367,7 @@ export default function AppointmentsPage() {
                             <Button
                               size="icon"
                               variant="ghost"
-                              title={localize("Appointments:Texts:Completed")}
+                              title={localize("Appointments:Texts:Completed", "مكتمل")}
                               onClick={() => setSt(appointment, "completed")}
                             >
                               <CheckCheck className="h-4 w-4 text-primary" />
@@ -323,7 +379,7 @@ export default function AppointmentsPage() {
                               <Button
                                 size="icon"
                                 variant="ghost"
-                                title={localize("Appointments:Texts:Cancel")}
+                                title={localize("Appointments:Texts:Cancel", "إلغاء")}
                                 onClick={() => setSt(appointment, "cancelled")}
                               >
                                 <X className="h-4 w-4 text-warning" />
@@ -333,7 +389,7 @@ export default function AppointmentsPage() {
                           <Button
                             size="icon"
                             variant="ghost"
-                            title={localize("Appointments:Texts:Edit")}
+                            title={localize("Appointments:Texts:Edit", "تعديل")}
                             onClick={() => openEdit(appointment)}
                           >
                             <Pencil className="h-4 w-4" />
@@ -342,13 +398,8 @@ export default function AppointmentsPage() {
                           <Button
                             size="icon"
                             variant="ghost"
-                            title={localize("Appointments:Texts:Delete")}
-                            onClick={() => {
-                              db.remove("appointments", appointment.id);
-                              toast.success(
-                                localize("Appointments:Texts:TheDeletionHasBeenCompleted"),
-                              );
-                            }}
+                            title={localize("Appointments:Texts:Delete", "حذف")}
+                            onClick={() => toast.warning(pendingMessage())}
                           >
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
