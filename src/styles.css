@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap");
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -5,8 +6,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-display: "Readex Pro", "IBM Plex Sans Arabic", sans-serif;
+  --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "Inter", "IBM Plex Sans Arabic", sans-serif;
+  --color-blue-600: #0b66f5;
+  --color-blue-700: #0954cc;
+  --color-blue-50: #f1f7fd;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -48,38 +52,38 @@
 
 :root {
   --radius: 0.9rem;
-  --background: oklch(0.975 0.008 190);
-  --foreground: oklch(0.25 0.04 220);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.25 0.04 220);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.25 0.04 220);
-  --primary: oklch(0.58 0.11 185);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.94 0.03 185);
-  --secondary-foreground: oklch(0.32 0.07 200);
-  --muted: oklch(0.95 0.01 200);
-  --muted-foreground: oklch(0.52 0.03 220);
-  --accent: oklch(0.93 0.04 30);
-  --accent-foreground: oklch(0.45 0.13 30);
-  --coral: oklch(0.7 0.15 30);
-  --success: oklch(0.62 0.14 155);
+  --background: #f1f7fd;
+  --foreground: #0b2a5b;
+  --card: #ffffff;
+  --card-foreground: #0b2a5b;
+  --popover: #ffffff;
+  --popover-foreground: #0b2a5b;
+  --primary: #0b66f5;
+  --primary-foreground: #ffffff;
+  --secondary: #e3eefc;
+  --secondary-foreground: #0b2a5b;
+  --muted: #eaf2fc;
+  --muted-foreground: #64748b;
+  --accent: #dcebfe;
+  --accent-foreground: #0b4fc4;
+  --coral: #2f8bf0;
+  --success: #16a37f;
   --warning: oklch(0.75 0.14 75);
   --destructive: oklch(0.6 0.2 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.91 0.015 200);
-  --input: oklch(0.9 0.015 200);
-  --ring: oklch(0.58 0.11 185);
-  --chart-1: oklch(0.58 0.11 185);
-  --chart-2: oklch(0.7 0.15 30);
-  --sidebar: oklch(0.3 0.06 210);
-  --sidebar-foreground: oklch(0.93 0.02 200);
-  --sidebar-primary: oklch(0.72 0.12 180);
-  --sidebar-primary-foreground: oklch(0.2 0.04 210);
-  --sidebar-accent: oklch(0.36 0.06 205);
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.38 0.05 210);
-  --sidebar-ring: oklch(0.72 0.12 180);
+  --border: #dbe6f3;
+  --input: #cfdcee;
+  --ring: #0b66f5;
+  --chart-1: #0b66f5;
+  --chart-2: #2f8bf0;
+  --sidebar: #0b2a5b;
+  --sidebar-foreground: #e6efff;
+  --sidebar-primary: #0b66f5;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #14407f;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1c4a8f;
+  --sidebar-ring: #2f8bf0;
 }
 
 @layer base {
