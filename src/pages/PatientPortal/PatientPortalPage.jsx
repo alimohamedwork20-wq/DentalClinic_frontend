@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   CalendarDays,
   Clock3,
@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 
 import { useClinicData } from "@/hooks/useClinicData";
+import SlotPicker from "./components/SlotPicker";
 import { StatusBadge } from "@/components/StatusBadge";
 import BackendPendingNotice from "@/components/shared/BackendPendingNotice";
 import AccountProfileCard from "@/components/shared/AccountProfileCard";
@@ -78,7 +79,7 @@ export default function PatientPortalPage() {
     doctor_id: "",
     service_id: "",
     appointment_date: today(),
-    appointment_time: "10:00",
+    appointment_time: "",
     notes: "",
   });
 
@@ -120,9 +121,33 @@ export default function PatientPortalPage() {
     specialties.find((specialty) => specialty.id === id)?.name ??
     localize("PatientPortal:Texts:ServiceNotDefined");
 
+  const pickSlot = useCallback((time) => {
+    setForm((previous) => ({ ...previous, appointment_time: time }));
+  }, []);
+
   const book = () => {
-    if (!form.service_id || !form.appointment_date || !form.appointment_time) {
+    if (!form.service_id || !form.appointment_date) {
       toast.error(localize("PatientPortal:Texts:SelectServiceDateAndTimeFirst"));
+      return;
+    }
+
+    if (!form.doctor_id) {
+      toast.error(
+        localize(
+          "PatientPortal:Texts:PickDoctorFirst",
+          "اختار الدكتور الأول عشان تظهر المواعيد المتاحة.",
+        ),
+      );
+      return;
+    }
+
+    if (!form.appointment_time) {
+      toast.error(
+        localize(
+          "PatientPortal:Texts:PickATimeFromTheList",
+          "اختار معاد من المواعيد المتاحة.",
+        ),
+      );
       return;
     }
 
@@ -422,13 +447,18 @@ export default function PatientPortalPage() {
               />
             </Field>
 
-            <Field label={localize("PatientPortal:Texts:Time")}>
-              <Input
-                type="time"
+            <div className="space-y-2 sm:col-span-2">
+              <p className="text-sm font-medium">
+                {localize("PatientPortal:Texts:AvailableSlots", "المواعيد المتاحة")}
+              </p>
+
+              <SlotPicker
+                doctorId={form.doctor_id}
+                date={form.appointment_date}
                 value={form.appointment_time}
-                onChange={(event) => setForm({ ...form, appointment_time: event.target.value })}
+                onChange={pickSlot}
               />
-            </Field>
+            </div>
 
             <div className="sm:col-span-2">
               <Field label={localize("PatientPortal:Texts:AdditionalNotes")}>
