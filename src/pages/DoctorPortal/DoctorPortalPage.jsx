@@ -19,6 +19,7 @@ import { useClinicData } from "@/hooks/useClinicData";
 import { StatusBadge } from "@/components/StatusBadge";
 import BackendPendingNotice from "@/components/shared/BackendPendingNotice";
 import AccountProfileCard from "@/components/shared/AccountProfileCard";
+import WorkingHoursCard from "@/pages/DoctorPortal/components/WorkingHoursCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { STATUS_LABELS } from "@/lib/labels";
@@ -68,6 +69,11 @@ export default function DoctorPortalPage() {
       id: "schedule",
       label: localize("DoctorPortal:Texts:AppointmentSchedule"),
       icon: CalendarCheck2,
+    },
+    {
+      id: "workingHours",
+      label: localize("DoctorPortal:Texts:WorkingHours", "أوقات العمل"),
+      icon: Clock3,
     },
     {
       id: "profile",
@@ -424,6 +430,9 @@ export default function DoctorPortalPage() {
           )}
         </section>
       )}
+
+      {/* Working hours */}
+      {tab === "workingHours" && <WorkingHoursCard doctorId={doctorId} />}
 
       {/* Profile */}
       {tab === "profile" && (
