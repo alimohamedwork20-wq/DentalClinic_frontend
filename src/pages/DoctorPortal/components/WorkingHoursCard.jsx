@@ -110,7 +110,7 @@ export default function WorkingHoursCard({ doctorId }) {
   }, [load]);
 
   const activeCount = useMemo(
-    () => Object.values(rows).filter((row) => row.active !== false).length,
+    () => Object.values(rows).filter((row) => row.id && row.active !== false).length,
     [rows],
   );
 
@@ -147,17 +147,23 @@ export default function WorkingHoursCard({ doctorId }) {
     setSavingDay(day);
 
     try {
+      let savedId = row.id;
+
       if (row.id) {
         await DoctorAvailabilityService.update(row.id, payload);
       } else {
         const created = await DoctorAvailabilityService.create(payload);
-
-        updateRow(day, { id: created?.id });
+        savedId = created?.id;
       }
 
       setRows((previous) => ({
         ...previous,
-        [day]: { ...row, from: toTimeInput(fromTime), to: toTimeInput(toTime) },
+        [day]: {
+          ...row,
+          id: savedId,
+          from: toTimeInput(fromTime),
+          to: toTimeInput(toTime),
+        },
       }));
 
       toast.success(
@@ -294,8 +300,14 @@ export default function WorkingHoursCard({ doctorId }) {
                   <div className="flex items-center gap-3">
                     <Switch
                       dir="ltr"
-                      checked={row.active !== false}
-                      onCheckedChange={(checked) => updateRow(day.value, { active: checked })}
+                      checked={saved}
+                      disabled
+                      className="disabled:cursor-default disabled:opacity-100"
+                      aria-label={`${localize(`DoctorPortal:Texts:${day.key}`, day.fallback)}: ${
+                        saved
+                          ? localize("DoctorPortal:Texts:Saved", "محفوظ")
+                          : localize("DoctorPortal:Texts:NotSet", "غير محدد")
+                      }`}
                     />
 
                     <div className="min-w-0">
