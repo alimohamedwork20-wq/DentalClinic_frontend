@@ -66,11 +66,6 @@ export default function DoctorPortalPage() {
       icon: ClipboardList,
     },
     {
-      id: "schedule",
-      label: localize("DoctorPortal:Texts:AppointmentSchedule"),
-      icon: CalendarCheck2,
-    },
-    {
       id: "workingHours",
       label: localize("DoctorPortal:Texts:WorkingHours", "أوقات العمل"),
       icon: Clock3,
@@ -365,72 +360,6 @@ export default function DoctorPortalPage() {
         </section>
       )}
 
-      {/* Schedule */}
-      {tab === "schedule" && (
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-xl font-bold">
-              {localize("DoctorPortal:Texts:AppointmentSchedule")}
-            </h2>
-
-            <p className="text-sm text-muted-foreground">
-              {localize("DoctorPortal:Texts:YourUpcomingAppointmentsSortedByDateAndTime")}
-            </p>
-          </div>
-
-          {upcoming.length ? (
-            <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-secondary/60 text-secondary-foreground">
-                    <tr>
-                      {[
-                        localize("DoctorPortal:Texts:Date"),
-                        localize("DoctorPortal:Texts:Time"),
-                        localize("DoctorPortal:Texts:Patient"),
-                        localize("DoctorPortal:Texts:Service"),
-                        localize("DoctorPortal:Texts:Status"),
-                      ].map((x) => (
-                        <th key={x} className="px-4 py-3 text-right font-semibold">
-                          {x}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {upcoming.map((a) => (
-                      <tr key={a.id} className="border-t hover:bg-muted/40">
-                        <td className="px-4 py-3">
-                          {new Date(a.appointment_date + "T00:00:00").toLocaleDateString("ar-EG")}
-                        </td>
-
-                        <td className="px-4 py-3 font-mono" dir="ltr">
-                          {a.appointment_time}
-                        </td>
-
-                        <td className="px-4 py-3 font-medium">{patientName(a.patient_id)}</td>
-
-                        <td className="px-4 py-3">{specialtyName(a.service_id)}</td>
-
-                        <td className="px-4 py-3">
-                          <StatusBadge status={a.status} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ) : (
-            <Empty
-              title={localize("DoctorPortal:Texts:YourScheduleIsCurrentlyEmpty")}
-              detail={localize("DoctorPortal:Texts:NoUpcomingAppointmentsRecorded")}
-            />
-          )}
-        </section>
-      )}
-
       {/* Working hours */}
       {tab === "workingHours" && <WorkingHoursCard doctorId={doctorId} />}
 
@@ -548,16 +477,6 @@ function AppointmentRow({ appointment: a, patient, phone, service, onStatus }) {
         )}
       </div>
     </div>
-  );
-}
-
-// Form Field
-function Field({ label, children }) {
-  return (
-    <label className="block space-y-2 text-sm font-medium">
-      {label}
-      {children}
-    </label>
   );
 }
 
