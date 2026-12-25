@@ -293,6 +293,7 @@ export default function WorkingHoursCard({ doctorId }) {
                 >
                   <div className="flex items-center gap-3">
                     <Switch
+                      dir="ltr"
                       checked={row.active !== false}
                       onCheckedChange={(checked) => updateRow(day.value, { active: checked })}
                     />
